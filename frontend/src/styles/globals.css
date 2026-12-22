@@ -1,0 +1,6 @@
+/*
+ * Global style entry point.
+ * Core theme stylesheets remain loaded directly from /assets/css/* in
+ * app/layout.tsx to preserve exact CSS cascade order, font loading, and
+ * zero visual regression. Add any custom overrides below if needed.
+ */

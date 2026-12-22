@@ -1,403 +1,179 @@
-# 🚀 Shan Portfolio
+# Shan Portfolio — Full-Stack Architecture
 
-<div align="center">
+This repository is organized into two independent applications:
 
-### Modern • Fast • Responsive • Creative
-
-A premium personal portfolio built with modern frontend technologies, smooth animations, and a clean UI to showcase projects, skills, and experience.
-
-<p>
-  <a href="https://shan-portfolioo.netlify.app">
-    <img src="https://img.shields.io/badge/🌐_Live_Demo-Visit_Website-00C853?style=for-the-badge" />
-  </a>
-  <a href="https://github.com/shajith23/shan-portfolio">
-    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" />
-  </a>
-  <img src="https://img.shields.io/github/stars/shajith23/shan-portfolio?style=for-the-badge" />
-  <img src="https://img.shields.io/github/forks/shajith23/shan-portfolio?style=for-the-badge" />
-  <img src="https://img.shields.io/github/license/shajith23/shan-portfolio?style=for-the-badge" />
-</p>
-
-</div>
+- **`frontend/`** — Existing Next.js 16 (App Router, React 19, TypeScript) portfolio application running on `http://localhost:3000`.
+- **`backend/`** — Standalone Node.js + TypeScript + Express.js API foundation running on `http://localhost:5000`.
 
 ---
 
-## ✨ Preview
-
-> A modern portfolio crafted to leave a strong first impression with smooth animations, responsive layouts, elegant typography, and a premium user experience.
-
-### 🔗 Live Website
-
-**https://shan-portfolioo.netlify.app**
-
-### 💻 GitHub Repository
-
-**https://github.com/shajith23/shan-portfolio**
-
----
-
-# 📖 Table of Contents
-
-- Overview
-- Features
-- Tech Stack
-- Folder Structure
-- Installation
-- Run Locally
-- Deployment
-- Customization
-- Performance
-- Browser Support
-- Future Improvements
-- Contributing
-- License
-- Contact
-
----
-
-# 🚀 Overview
-
-Shan Portfolio is a modern personal portfolio website built to showcase projects, skills, achievements, and services.
-
-The website focuses on:
-
-- Premium UI/UX
-- Fast performance
-- Responsive layouts
-- Smooth animations
-- Interactive components
-- SEO-friendly structure
-- Clean and maintainable code
-
----
-
-# ✨ Features
-
-## 🎯 Modern UI
-
-- Premium design
-- Dark aesthetic
-- Mobile-first layout
-- Responsive navigation
-- Interactive sections
-
----
-
-## ⚡ Performance
-
-- Lightweight
-- Optimized assets
-- Fast loading
-- Smooth scrolling
-- Lazy loading ready
-
----
-
-## 🎨 Animations
-
-- GSAP animations
-- Scroll animations
-- Hover effects
-- Counter animations
-- Smooth transitions
-
----
-
-## 📱 Fully Responsive
-
-Works perfectly on:
-
-- Desktop
-- Laptop
-- Tablet
-- Mobile
-
----
-
-## 📂 Sections
-
-- Hero
-- About
-- Skills
-- Experience
-- Services
-- Portfolio
-- Testimonials
-- Contact
-- Footer
-
----
-
-# 🛠 Tech Stack
-
-| Technology | Purpose |
-|------------|----------|
-| HTML5 | Structure |
-| CSS3 | Styling |
-| Bootstrap 5 | Responsive Grid |
-| JavaScript | Interactivity |
-| jQuery | Plugins |
-| GSAP | Animations |
-| Swiper.js | Sliders |
-| AOS | Scroll Animations |
-| Magnific Popup | Image & Video Popups |
-| PureCounter | Animated Counters |
-
----
-
-# 📁 Folder Structure
+## Project Structure
 
 ```text
-shan-portfolio/
+project-root/
+├── frontend/                  # Existing Next.js portfolio app
+│   ├── src/
+│   │   ├── app/               # App Router pages (/, /blog, /blog/[slug], /login-page)
+│   │   ├── components/        # Layout, sections, blog, shared, and UI components
+│   │   ├── hooks/
+│   │   ├── lib/
+│   │   ├── styles/
+│   │   └── types/
+│   ├── public/                # Static assets, images, vendor CSS/JS
+│   ├── package.json
+│   ├── next.config.ts
+│   └── tsconfig.json
 │
-├── index.html
-├── README.md
+├── backend/                   # Node.js + TypeScript + Express foundation
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── env.ts         # Dotenv loading & Zod environment validation
+│   │   ├── controllers/
+│   │   │   └── health.controller.ts
+│   │   ├── routes/
+│   │   │   └── health.routes.ts
+│   │   ├── middlewares/
+│   │   │   └── error.middleware.ts
+│   │   ├── services/          # Future business logic
+│   │   ├── utils/             # Future shared helpers
+│   │   ├── app.ts             # Express app, middleware, and route setup
+│   │   └── server.ts          # HTTP server startup & graceful shutdown
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── package.json
+│   └── tsconfig.json
 │
-├── assets/
-│
-├── css/
-├── js/
-├── images/
-├── fonts/
-└── icons/
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-# 🚀 Installation
+## Prerequisites
 
-Clone the repository
+- **Node.js** `>= 20`
+- **npm** `>= 10`
+
+---
+
+## Installation
+
+Install dependencies independently for each app:
 
 ```bash
-git clone https://github.com/shajith23/shan-portfolio.git
+# Frontend
+cd frontend
+npm install
+
+# Backend
+cd ../backend
+npm install
 ```
 
-Open project
+---
+
+## Environment Setup
+
+### Backend
+
+Copy the example environment file inside `backend/`:
 
 ```bash
-cd shan-portfolio
+cd backend
+cp .env.example .env
 ```
+
+Default variables in `backend/.env.example`:
+
+```env
+NODE_ENV=development
+PORT=5000
+FRONTEND_URL=http://localhost:3000
+
+# Future integrations (optional for now)
+DATABASE_URL=
+
+REDIS_URL=
+```
+
+- `DATABASE_URL` is the Aiven PostgreSQL connection URI (keep `?sslmode=require` from Aiven Console).
+- `REDIS_URL` is a placeholder for future Redis caching integration.
+- `REDIS_URL` is not required to start the backend right now.
 
 ---
 
-# ▶ Run Locally
+## Running Both Applications
 
-### Method 1
+Run each app in its own terminal so both run simultaneously without port conflicts.
 
-Open
-
-```
-index.html
-```
-
----
-
-### Method 2
-
-Using VS Code
-
-Install
-
-```
-Live Server
-```
-
-Right Click
-
-```
-Open with Live Server
-```
-
----
-
-### Method 3
-
-Python
+### Frontend (`http://localhost:3000`)
 
 ```bash
-python3 -m http.server 8000
+cd frontend
+npm run dev
 ```
 
-Visit
-
-```
-http://localhost:8000
-```
-
----
-
-# 🌐 Deployment
-
-## GitHub Pages
+### Backend (`http://localhost:5000`)
 
 ```bash
-git init
-
-git add .
-
-git commit -m "Initial Commit"
-
-git branch -M main
-
-git remote add origin https://github.com/shajith23/shan-portfolio.git
-
-git push -u origin main
-```
-
-Enable
-
-```
-Settings
-
-↓
-
-Pages
-
-↓
-
-Deploy from main branch
+cd backend
+npm run dev
 ```
 
 ---
 
-## Netlify
+## Health-Check API
 
-Drag & Drop
+- **URL:** `GET http://localhost:5000/api/health`
 
-OR
-
-Connect GitHub Repository
-
----
-
-## Vercel
-
-Import GitHub Repository
-
-Deploy
-
-Done ✅
-
----
-
-# 🎨 Customization
-
-Update
-
-- Name
-- Logo
-- Images
-- Portfolio Projects
-- Contact Information
-- Resume
-- Social Links
-- Theme Colors
-
-Everything can be customized inside
-
-```
-index.html
-```
-
-and
-
-```
-assets/
-```
-
----
-
-# 📈 Performance Goals
-
-✅ Responsive
-
-✅ SEO Friendly
-
-✅ Accessible
-
-✅ Optimized Assets
-
-✅ Smooth Animation
-
-✅ Cross Browser Compatible
-
----
-
-# 🌍 Browser Support
-
-- Chrome
-- Edge
-- Firefox
-- Safari
-- Brave
-- Opera
-
----
-
-# 🚀 Future Improvements
-
-- Blog Integration
-- CMS Support
-- Dark / Light Toggle
-- Multi-language
-- Analytics Dashboard
-- Contact API
-- Admin Panel
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome.
-
-1. Fork Repository
-
-2. Create Feature Branch
+Example test with `curl`:
 
 ```bash
-git checkout -b feature-name
+curl http://localhost:5000/api/health
 ```
 
-3. Commit
+Example response (`200 OK`):
+
+```json
+{
+  "success": true,
+  "message": "Backend is running successfully",
+  "service": "backend",
+  "status": "healthy",
+  "environment": "development",
+  "timestamp": "2026-12-21T10:00:00.000Z",
+  "uptime": 12.34
+}
+```
+
+---
+
+## Build, Start & Type-Check Commands
+
+### Frontend
 
 ```bash
-git commit -m "Added Feature"
+cd frontend
+npm run typecheck   # TypeScript check
+npm run build       # Production Next.js build
+npm run start       # Start production server on port 3000
+npm run lint        # Run lint script
 ```
 
-4. Push
+### Backend
 
 ```bash
-git push origin feature-name
+cd backend
+npm run typecheck   # TypeScript check
+npm run build       # Compile TypeScript to backend/dist/
+npm run start       # Run compiled server (node dist/server.js) on port 5000
 ```
 
-5. Open Pull Request
-
 ---
 
-# 📄 License
+## Troubleshooting
 
-This project is available for personal and commercial portfolio use.
-
----
-
-# 👨‍💻 Developer
-
-**Shajith (Shan)**
-
-### Portfolio
-
-https://shan-portfolioo.netlify.app
-
-### GitHub
-
-https://github.com/shajith23
-
----
-
-<div align="center">
-
-### ⭐ If you like this project, don't forget to Star the Repository!
-
-Made with ❤️ by **Shajith**
-
-</div>
+- **Port already in use (`EADDRINUSE`)**: Stop the process using port `3000` (frontend) or `5000` (backend), or update `PORT` in `backend/.env`.
+- **CORS error from frontend**: Verify `FRONTEND_URL` in `backend/.env` matches the exact origin of the running frontend (default `http://localhost:3000`).
+- **Missing compiled output on `npm run start`**: Run `npm run build` inside `backend/` before `npm run start` so `dist/server.js` exists.
+- **Hidden terminal login route (`/login-page`)**: Press `Ctrl + Shift + A` outside form inputs on the frontend to unlock and navigate to `/login-page`.

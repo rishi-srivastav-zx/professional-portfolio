@@ -1,0 +1,312 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  Preloader,
+  Overlays,
+  MagicCursor,
+  ToastContainer,
+  BackToTop,
+} from "@/components/shared";
+import {
+  Header,
+  MobileOffcanvas,
+  FooterSection,
+} from "@/components/layout";
+import {
+  BlogReadingProgress,
+  BlogTableOfContents,
+  BlogArticleContent,
+  BlogClosing,
+} from "@/components/blog";
+import {
+  PROFILE,
+  formatBlogDate,
+  getAdjacentBlogPosts,
+  getAllBlogPosts,
+  getBlogPostBySlug,
+  getRelatedBlogPosts,
+} from "@/lib";
+import "@/components/blog/blog.css";
+
+const SITE_URL = PROFILE.contact.portfolioUrl.replace(/\/$/, "");
+
+export function generateStaticParams() {
+  return getAllBlogPosts().map((post) => ({
+    slug: post.slug,
+  }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getBlogPostBySlug(slug);
+
+  if (!post) {
+    return {
+      title: `Article Not Found — ${PROFILE.fullName}`,
+    };
+  }
+
+  return {
+    title: `${post.title} — ${PROFILE.fullName}`,
+    description: post.excerpt,
+    keywords: post.tags,
+    alternates: {
+      canonical: `${SITE_URL}/blog/${post.slug}`,
+    },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      type: "article",
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      authors: [PROFILE.fullName],
+      url: `${SITE_URL}/blog/${post.slug}`,
+      images: [
+        {
+          url: `${SITE_URL}${post.coverImage}`,
+          width: 1344,
+          height: 756,
+          alt: post.coverAlt,
+        },
+      ],
+    },
+  };
+}
+
+export default async function BlogDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const post = getBlogPostBySlug(slug);
+
+  if (!post) {
+    notFound();
+  }
+
+  const headings = post.content
+    .filter(
+      (block): block is Extract<typeof block, { type: "heading" }> =>
+        block.type === "heading" && block.level === 2
+    )
+    .map((h) => ({ id: h.id, text: h.text }));
+
+  const { previous, next } = getAdjacentBlogPosts(post.slug);
+  const related = getRelatedBlogPosts(post.slug, 3);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt,
+    image: `${SITE_URL}${post.coverImage}`,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    author: {
+      "@type": "Person",
+      name: PROFILE.fullName,
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Person",
+      name: PROFILE.fullName,
+    },
+    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+    articleSection: post.category,
+    keywords: post.tags.join(", "),
+  };
+
+  return (
+    <>
+      <BlogReadingProgress />
+      <Preloader />
+      <Overlays />
+      <MagicCursor />
+      <ToastContainer />
+      <BackToTop />
+      <MobileOffcanvas />
+      <Header />
+      <div id="smooth-wrapper">
+        <div id="smooth-content">
+          <main className="blg-page">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            />
+
+            <article>
+              <header className="blg-article-hero">
+                <div className="blg-container">
+                  <nav className="blg-breadcrumb" aria-label="Breadcrumb">
+                    <Link href="/">Home</Link>
+                    <span aria-hidden="true">/</span>
+                    <Link href="/blog">Blog</Link>
+                    <span aria-hidden="true">/</span>
+                    <span>{post.category}</span>
+                  </nav>
+
+                  <div className="blg-meta-row mb-3">
+                    <span className="blg-cat-pill is-accent">
+                      {post.category}
+                    </span>
+                    <span>{formatBlogDate(post.publishedAt)}</span>
+                    <span>•</span>
+                    <span>{post.readTime}</span>
+                  </div>
+
+                  <h1 className="blg-article-title">{post.title}</h1>
+                  <p className="blg-article-excerpt">{post.excerpt}</p>
+
+                  <div className="blg-article-author-row">
+                    <div className="blg-author-chip">
+                      <img
+                        className="blg-author-avatar"
+                        src="/assets/images/thumbs/rishi-footer-thumb.png"
+                        alt={PROFILE.fullName}
+                        width={48}
+                        height={48}
+                      />
+                      <div>
+                        <p className="blg-author-name">{PROFILE.fullName}</p>
+                        <p className="blg-author-role">{PROFILE.shortRole}</p>
+                      </div>
+                    </div>
+
+                    <Link href="/blog" className="blg-inline-link">
+                      <i
+                        className="ph-bold ph-arrow-left"
+                        aria-hidden="true"
+                      />
+                      Back to Blog
+                    </Link>
+                  </div>
+                </div>
+              </header>
+
+              <div className="blg-container">
+                <div className="blg-article-cover">
+                  <img
+                    src={post.coverImage}
+                    alt={post.coverAlt}
+                    width={1344}
+                    height={756}
+                    decoding="async"
+                  />
+                </div>
+
+                <div className="blg-reading-grid">
+                  <BlogTableOfContents headings={headings} />
+                  <div>
+                    <BlogArticleContent blocks={post.content} />
+                    <div className="blg-tags-row" aria-label="Article tags">
+                      {post.tags.map((tag) => (
+                        <span key={tag} className="blg-cat-pill">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {(previous || next) && (
+                  <nav
+                    className="blg-prev-next"
+                    aria-label="Adjacent articles"
+                  >
+                    {previous ? (
+                      <Link
+                        href={`/blog/${previous.slug}`}
+                        className="blg-pn-card"
+                      >
+                        <span className="blg-pn-label">
+                          ← Previous Article
+                        </span>
+                        <span className="blg-pn-title">{previous.title}</span>
+                      </Link>
+                    ) : (
+                      <div />
+                    )}
+
+                    {next ? (
+                      <Link
+                        href={`/blog/${next.slug}`}
+                        className="blg-pn-card is-next"
+                      >
+                        <span className="blg-pn-label">Next Article →</span>
+                        <span className="blg-pn-title">{next.title}</span>
+                      </Link>
+                    ) : null}
+                  </nav>
+                )}
+
+                {related.length > 0 && (
+                  <section
+                    className="blg-related-section"
+                    aria-label="Related articles"
+                  >
+                    <div className="blg-section-label">
+                      <span>Related Articles</span>
+                      <Link href="/blog" className="blg-inline-link">
+                        View All
+                        <i
+                          className="ph-bold ph-arrow-right"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+
+                    <div className="blg-related-grid">
+                      {related.map((item) => (
+                        <article key={item.id} className="blg-card">
+                          <Link
+                            href={`/blog/${item.slug}`}
+                            className="blg-card-media"
+                            aria-label={`Read ${item.title}`}
+                          >
+                            <img
+                              src={item.coverImage}
+                              alt={item.coverAlt}
+                              width={1344}
+                              height={756}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </Link>
+                          <div className="blg-card-top">
+                            <span className="blg-cat-pill">
+                              {item.category}
+                            </span>
+                            <span className="blg-meta-row">
+                              {item.readTime}
+                            </span>
+                          </div>
+                          <h3
+                            className="blg-card-title"
+                            style={{ fontSize: "1.35rem" }}
+                          >
+                            <Link href={`/blog/${item.slug}`}>
+                              {item.title}
+                            </Link>
+                          </h3>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+            </article>
+
+            <BlogClosing />
+          </main>
+          <FooterSection />
+        </div>
+      </div>
+    </>
+  );
+}

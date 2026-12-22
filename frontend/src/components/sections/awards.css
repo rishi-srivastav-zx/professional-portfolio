@@ -1,0 +1,100 @@
+/* Clean layout & reliable cursor-following hover preview for Awards/Experience rows */
+.award-row-interactive {
+  position: relative;
+  overflow: visible;
+}
+
+.award-row-interactive:hover {
+  z-index: 25;
+}
+
+.award-row-grid {
+  display: grid;
+  grid-template-columns: 72px 190px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px 36px;
+}
+
+.award-col-num,
+.award-col-org,
+.award-col-year {
+  white-space: nowrap;
+}
+
+.award-col-year {
+  text-align: right;
+  opacity: 0.82;
+}
+
+.award-hover-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 290px;
+  height: 360px;
+  margin: -180px 0 0 -145px;
+  border-radius: 12px;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition:
+    opacity 0.25s ease,
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.award-hover-preview.is-visible {
+  opacity: 1;
+}
+
+.award-hover-preview.is-cert-portrait {
+  width: 290px;
+  height: 400px;
+  margin: -200px 0 0 -145px;
+  background-size: contain;
+  background-color: #ffffff;
+}
+
+.award-hover-preview.is-cert-landscape {
+  width: 410px;
+  height: 315px;
+  margin: -158px 0 0 -205px;
+  background-size: contain;
+  background-color: #ffffff;
+}
+
+@media screen and (max-width: 991px) {
+  .award-row-grid {
+    grid-template-columns: 52px 150px minmax(0, 1fr);
+    gap: 10px 20px;
+  }
+
+  .award-col-year {
+    grid-column: 2 / -1;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+}
+
+@media screen and (max-width: 575px) {
+  .award-row-grid {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 6px 14px;
+  }
+
+  .award-col-org,
+  .award-col-title,
+  .award-col-year {
+    grid-column: 2 / -1;
+    white-space: normal;
+  }
+
+  .award-hover-preview {
+    display: none;
+  }
+}

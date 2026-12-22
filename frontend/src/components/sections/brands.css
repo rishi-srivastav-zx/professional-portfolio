@@ -1,0 +1,280 @@
+/* ==========================================================================
+   Poetic Editorial Composition — "loved by none."
+   Scoped under .poet-* — open canvas, no strip, banner, card, or borders.
+   ========================================================================== */
+
+.poet-section {
+  position: relative;
+  background-color: #f6f6f4;
+  color: #0a0a0a;
+  padding-block: clamp(5rem, 10vw, 8.25rem);
+  overflow-x: clip;
+}
+
+.poet-artwork {
+  position: relative;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  isolation: isolate;
+}
+
+/* Subtle cursor-reactive monochrome depth halo & hairline orbit */
+.poet-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  border-radius: 999px;
+  border: 1px solid rgba(10, 10, 10, 0.065);
+  background: radial-gradient(
+    circle,
+    rgba(10, 10, 10, 0.032) 0%,
+    rgba(10, 10, 10, 0) 68%
+  );
+  pointer-events: none;
+  z-index: -1;
+  transform: translate(-50%, -50%);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+  will-change: transform;
+}
+
+.poet-orbit-dot {
+  position: absolute;
+  top: 14%;
+  right: 18%;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(10, 10, 10, 0.24);
+  pointer-events: none;
+}
+
+/* Delicate hairline heart that gently splits & fades on hover */
+.poet-heart-wrap {
+  position: relative;
+  width: 26px;
+  height: 24px;
+  margin-bottom: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(10, 10, 10, 0.44);
+  animation: poet-breathe 5s ease-in-out infinite;
+}
+
+.poet-heart-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.poet-heart-half {
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.65s ease;
+  transform-box: fill-box;
+}
+
+.poet-heart-left {
+  transform-origin: right bottom;
+}
+
+.poet-heart-right {
+  transform-origin: left bottom;
+}
+
+.poet-artwork.is-hovered .poet-heart-wrap,
+.poet-artwork:focus-within .poet-heart-wrap {
+  animation-play-state: paused;
+}
+
+.poet-artwork.is-hovered .poet-heart-left,
+.poet-artwork:focus-within .poet-heart-left {
+  transform: translate(-4px, 1.5px) rotate(-11deg);
+  opacity: 0.22;
+}
+
+.poet-artwork.is-hovered .poet-heart-right,
+.poet-artwork:focus-within .poet-heart-right {
+  transform: translate(4px, 2.5px) rotate(12deg);
+  opacity: 0.16;
+}
+
+@keyframes poet-breathe {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.03);
+  }
+}
+
+/* Main pointer-reactive headline */
+.poet-headline {
+  margin: 0 0 1.4rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+  color: #0a0a0a;
+  user-select: none;
+}
+
+.poet-char {
+  display: inline-block;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+  will-change: transform;
+}
+
+.poet-char.is-space {
+  width: 0.28em;
+}
+
+.poet-artwork.is-hovered .poet-char.is-period {
+  opacity: 0.35;
+}
+
+/* Asymmetric poetic secondary lines */
+.poet-lines {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px);
+  gap: 0.35rem;
+  margin-bottom: 2.1rem;
+}
+
+.poet-line {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.35vw, 1.15rem);
+  line-height: 1.55;
+  letter-spacing: 0.005em;
+  text-transform: lowercase;
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease,
+    color 0.55s ease;
+}
+
+.poet-line-first {
+  align-self: flex-start;
+  text-align: left;
+  color: rgba(10, 10, 10, 0.58);
+  font-style: italic;
+}
+
+.poet-line-second {
+  align-self: flex-end;
+  text-align: right;
+  color: rgba(10, 10, 10, 0.42);
+}
+
+.poet-artwork.is-hovered .poet-line-first,
+.poet-artwork:focus-within .poet-line-first {
+  transform: translateX(8px);
+  color: rgba(10, 10, 10, 0.72);
+}
+
+.poet-artwork.is-hovered .poet-line-second,
+.poet-artwork:focus-within .poet-line-second {
+  transform: translateX(-8px);
+  color: rgba(10, 10, 10, 0.58);
+}
+
+/* Closing hairline + quiet promise */
+.poet-closing {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: rgba(10, 10, 10, 0.52);
+  transition:
+    color 0.55s ease,
+    letter-spacing 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poet-closing-rule {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background-color: rgba(10, 10, 10, 0.25);
+  transition:
+    width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.5s ease;
+}
+
+.poet-artwork.is-hovered .poet-closing,
+.poet-artwork:focus-within .poet-closing {
+  color: rgba(10, 10, 10, 0.92);
+  letter-spacing: 0.06em;
+}
+
+.poet-artwork.is-hovered .poet-closing-rule,
+.poet-artwork:focus-within .poet-closing-rule {
+  width: 40px;
+  background-color: rgba(10, 10, 10, 0.65);
+}
+
+/* Responsive */
+@media screen and (max-width: 575px) {
+  .poet-artwork {
+    padding: 1.5rem 0.5rem;
+  }
+
+  .poet-halo {
+    width: 200px;
+    height: 200px;
+  }
+
+  .poet-lines {
+    align-items: center;
+  }
+
+  .poet-line-first,
+  .poet-line-second {
+    align-self: center;
+    text-align: center;
+  }
+
+  .poet-artwork.is-hovered .poet-line-first,
+  .poet-artwork.is-hovered .poet-line-second {
+    transform: none;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .poet-heart-wrap {
+    animation: none;
+    opacity: 0.5;
+  }
+
+  .poet-halo,
+  .poet-heart-half,
+  .poet-char,
+  .poet-line,
+  .poet-closing,
+  .poet-closing-rule {
+    transition: none !important;
+    transform: none !important;
+  }
+}

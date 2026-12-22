@@ -1,0 +1,14 @@
+export { HeroBanner } from "./HeroBanner";
+export { HeroStats } from "./HeroStats";
+export { AboutSection } from "./AboutSection";
+export { AboutCounters } from "./AboutCounters";
+export { ServicesMarquee } from "./ServicesMarquee";
+export { ServicesSection } from "./ServicesSection";
+export { ServiceItem } from "./ServiceItem";
+export { PortfolioSection } from "./PortfolioSection";
+export { PortfolioCard } from "./PortfolioCard";
+export { AwardsSection } from "./AwardsSection";
+export { AwardRow } from "./AwardRow";
+export { TestimonialsSection } from "./TestimonialsSection";
+export { TestimonialSlide } from "./TestimonialSlide";
+export { BrandsSection } from "./BrandsSection";
