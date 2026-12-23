@@ -21,8 +21,26 @@ export function BlogArticleContent({
               </h3>
             );
 
-          case "paragraph":
-            return (
+          case "paragraph": {
+            const isHtml = /<[a-z][\s\S]*>/i.test(block.text);
+            return isHtml ? (
+              <div key={idx} className="blg-rich-html">
+                <div dangerouslySetInnerHTML={{ __html: block.text }} />
+                {block.link ? (
+                  <p>
+                    <a
+                      href={block.link.href}
+                      target={block.link.external ? "_blank" : undefined}
+                      rel={
+                        block.link.external ? "noreferrer noopener" : undefined
+                      }
+                    >
+                      {block.link.label}
+                    </a>
+                  </p>
+                ) : null}
+              </div>
+            ) : (
               <p key={idx}>
                 {block.text}{" "}
                 {block.link ? (
@@ -38,6 +56,7 @@ export function BlogArticleContent({
                 ) : null}
               </p>
             );
+          }
 
           case "code":
             return (

@@ -102,14 +102,15 @@ export function TerminalInput({
     }
   };
 
-  const displayText = isPasswordMode ? '•'.repeat(value.length) : value;
+  const showPassword = isPasswordMode && value.startsWith('!');
+  const displayText = isPasswordMode && !showPassword ? '•'.repeat(value.length) : value;
   const safeIndex = Math.max(0, Math.min(selectionIndex, displayText.length));
   const beforeCaret = displayText.slice(0, safeIndex);
   const afterCaret = displayText.slice(safeIndex);
 
   const placeholderText =
     state.stage === 'password'
-      ? 'Enter password (masked)'
+      ? 'Enter password (start with ! to show)'
       : state.stage === 'email' && !state.emailVerified
         ? 'developer@example.com'
         : state.stage === 'root'
@@ -137,7 +138,7 @@ export function TerminalInput({
         {/* Native input captures real keyboard, mobile IME, paste, and screen reader focus */}
         <input
           ref={inputRef}
-          type={isPasswordMode ? 'password' : 'text'}
+          type={isPasswordMode && !showPassword ? 'password' : 'text'}
           value={value}
           disabled={disabled}
           autoFocus
@@ -163,7 +164,7 @@ export function TerminalInput({
         <div
           aria-hidden="true"
           className={`pointer-events-none flex items-center flex-wrap whitespace-pre-wrap break-all w-full ${
-            isPasswordMode ? 'tracking-[0.18em]' : ''
+            isPasswordMode && !showPassword ? 'tracking-[0.18em]' : ''
           }`}
         >
           {value.length === 0 ? (

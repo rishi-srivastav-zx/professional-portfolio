@@ -12,15 +12,155 @@ enum UserRole {
   USER
 }
 
+enum ContentLifecycleStatus {
+  DRAFT
+  QUEUE
+  LIVE
+}
+
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id           String        @id @default(uuid())
+  email        String        @unique
   name         String?
-  passwordHash String   @map("password_hash")
-  role         UserRole @default(USER)
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  passwordHash String        @map("password_hash")
+  role         UserRole      @default(USER)
+  isActive     Boolean       @default(true) @map("is_active")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  contentItems ContentItem[]
 
   @@map("users")
+}
+
+model ContentItem {
+  id              String                 @id @default(uuid())
+  title           String
+  slug            String                 @unique
+  excerpt         String
+  content         Json
+  category        String
+  tags            String[]               @default([])
+  author          String                 @default("Rishi Srivastav")
+  featuredImage       String                 @map("featured_image")
+  featuredImageFileId String?                @map("featured_image_file_id")
+  featuredAlt         String                 @default("") @map("featured_alt")
+  readTime        String                 @default("3 min read") @map("read_time")
+  featured        Boolean                @default(false)
+  metaTitle       String?                @map("meta_title")
+  metaDescription String?                @map("meta_description")
+  keywords        String[]               @default([])
+  canonicalUrl    String?                @map("canonical_url")
+  status          ContentLifecycleStatus @default(DRAFT)
+  queueOrder      Int                    @default(0) @map("queue_order")
+  publishedAt     DateTime?              @map("published_at")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+  createdById     String?                @map("created_by_id")
+  createdBy       User?                  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, queueOrder, createdAt])
+  @@index([publishedAt])
+  @@index([category])
+  @@map("content_items")
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  message   String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([isRead, createdAt])
+  @@map("contact_messages")
+}
+
+model Project {
+  id              String   @id @default(uuid())
+  title           String
+  slug            String   @unique
+  description     String
+  longDescription String   @default("") @map("long_description")
+  category        String
+  technologies    String[] @default([])
+  thumbnail       String
+  gallery         String[] @default([])
+  liveUrl         String   @default("") @map("live_url")
+  githubUrl       String   @default("") @map("github_url")
+  featured        Boolean  @default(false)
+  status          String   @default("draft")
+  order           Int      @default(0)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([status, order])
+  @@index([category])
+  @@map("projects")
+}
+
+model Experience {
+  id              String   @id @default(uuid())
+  number          String   @default("01")
+  organization    String
+  title           String
+  year            String
+  backgroundImage String   @default("") @map("background_image")
+  isCurrent       Boolean  @default(false) @map("is_current")
+  order           Int      @default(0)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([order])
+  @@map("experiences")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  number      String   @default("01")
+  title       String
+  description String
+  icon        String   @default("")
+  thumbnail   String   @default("")
+  thumbAlt    String   @default("") @map("thumb_alt")
+  alignRight  Boolean  @default(false) @map("align_right")
+  features    String[] @default([])
+  visible     Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([visible, order])
+  @@map("services")
+}
+
+model Testimonial {
+  id         String   @id @default(uuid())
+  clientName String   @map("client_name")
+  company    String   @default("")
+  role       String   @default("")
+  avatar     String   @default("")
+  videoUrl   String   @default("") @map("video_url")
+  quote      String
+  rating     Int      @default(5)
+  visible    Boolean  @default(true)
+  order      Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([visible, order])
+  @@map("testimonials")
+}
+
+model NavigationConfig {
+  id                String   @id @default("default")
+  brandName         String   @default("Rishi") @map("brand_name")
+  headerLinks       Json     @default("[]") @map("header_links")
+  footerDescription String   @default("") @map("footer_description")
+  footerLinks       Json     @default("[]") @map("footer_links")
+  socialLinks       Json     @default("[]") @map("social_links")
+  copyrightText     String   @default("") @map("copyright_text")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("navigation_config")
 }

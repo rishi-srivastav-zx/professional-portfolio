@@ -17,6 +17,7 @@ export type {
 } from "./profile";
 
 export type {
+  BlogAuthor,
   BlogCategory,
   BlogContentBlock,
   BlogPost,

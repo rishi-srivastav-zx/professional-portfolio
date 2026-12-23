@@ -73,6 +73,52 @@ const envSchema = z
       .positive()
       .default(15 * 60 * 1000),
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+    GENERAL_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(15 * 60 * 1000),
+    GENERAL_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+    CONTENT_WRITE_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(15 * 60 * 1000),
+    CONTENT_WRITE_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(60),
+    BULK_IMPORT_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(15 * 60 * 1000),
+    BULK_IMPORT_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+    IMAGEKIT_UPLOAD_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(15 * 60 * 1000),
+    IMAGEKIT_UPLOAD_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
+    DELETE_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(15 * 60 * 1000),
+    DELETE_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
+    SEARCH_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(60 * 1000),
+    SEARCH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(60),
+    IMAGEKIT_PUBLIC_KEY: z.string().trim().optional(),
+    IMAGEKIT_PRIVATE_KEY: z.string().trim().optional(),
+    IMAGEKIT_URL_ENDPOINT: z
+      .string()
+      .trim()
+      .optional()
+      .refine(
+        (val) => !val || val.startsWith("https://") || val.startsWith("http://"),
+        "IMAGEKIT_URL_ENDPOINT must be a valid http(s) URL",
+      ),
   })
   .superRefine((data, ctx) => {
     const resolvedCookieSecure =

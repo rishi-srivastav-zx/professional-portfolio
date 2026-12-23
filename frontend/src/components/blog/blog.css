@@ -798,8 +798,8 @@
 }
 
 .blg-article-hero {
-  padding-top: clamp(7rem, 11vw, 9.75rem);
-  padding-bottom: clamp(2.25rem, 4vw, 3.5rem);
+  padding-top: clamp(2rem, 3.5vw, 3rem);
+  padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
 }
 
 .blg-breadcrumb {
@@ -807,7 +807,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -826,23 +826,24 @@
 }
 
 .blg-article-title {
-  margin: 1rem 0 1.25rem;
+  margin: 0.75rem 0 1.1rem;
   font-family: var(--heading-font, "Phudu", sans-serif);
-  font-size: clamp(2.35rem, 5.4vw, 4.75rem);
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
   font-weight: 700;
-  line-height: 0.96;
+  line-height: 1.04;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #02080d;
-  max-width: 22ch;
+  max-width: 100%;
+  text-wrap: balance;
 }
 
 .blg-article-excerpt {
-  margin: 0 0 2rem;
-  font-size: clamp(1.08rem, 1.45vw, 1.28rem);
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.22rem);
   line-height: 1.62;
   color: #334048;
-  max-width: 48rem;
+  max-width: 56rem;
 }
 
 .blg-article-author-row {
@@ -1285,5 +1286,96 @@
   .blg-index-row {
     transition: none !important;
     transform: none !important;
+  }
+}
+
+/* Author Bio Card (below article content) */
+.blg-author-card {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 720px;
+  margin-top: 2rem;
+  padding: 1.1rem 1.35rem;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(2, 8, 13, 0.08);
+  box-shadow: 0 6px 20px rgba(2, 8, 13, 0.035);
+}
+
+.blg-author-card-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #f0f0ee;
+}
+
+.blg-author-card-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.blg-author-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.blg-author-card-label {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--main-two-600, #ff5100);
+  margin-bottom: 0.15rem;
+}
+
+.blg-author-card-name {
+  margin: 0;
+  font-family: var(--heading-font, "Phudu", sans-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #02080d;
+  text-transform: uppercase;
+}
+
+.blg-author-card-role {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(2, 8, 13, 0.58);
+}
+
+.blg-author-card-bio {
+  margin: 0.55rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #334048;
+}
+
+.blg-author-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 600px) {
+  .blg-author-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .blg-author-card-avatar {
+    width: 48px;
+    height: 48px;
   }
 }

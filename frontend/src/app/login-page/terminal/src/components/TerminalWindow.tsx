@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEMO_PASSWORD, DEMO_PRIMARY_EMAIL } from '../config/demoCredentials';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/api/contexts';
+import { getErrorMessage } from '@/api/utils/errorHandler';
 import {
   evaluateEmailVerification,
   formatClock,
@@ -42,6 +44,8 @@ export function TerminalWindow({
   isMaximized: controlledMaximized,
   onToggleMaximize,
 }: TerminalWindowProps = {}) {
+  const router = useRouter();
+  const { login } = useAuth();
   const [authState, setAuthState] = useState<AuthState>(createInitialAuthState);
   const [entries, setEntries] = useState<TerminalEntry[]>([]);
   const [showWelcome, setShowWelcome] = useState(true);
@@ -218,30 +222,17 @@ export function TerminalWindow({
               {
                 kind: 'lines',
                 shouldShake: true,
-                lines:
-                  outcome.reason === 'format'
-                    ? [
-                        {
-                          text: 'Invalid email format.',
-                          tone: 'error',
-                          prefix: '×',
-                        },
-                        {
-                          text: `Please enter a valid address (example: ${DEMO_PRIMARY_EMAIL}).`,
-                          tone: 'muted',
-                        },
-                      ]
-                    : [
-                        {
-                          text: `Email not recognized in demo allowlist: ${outcome.normalized}`,
-                          tone: 'error',
-                          prefix: '×',
-                        },
-                        {
-                          text: `Try ${DEMO_PRIMARY_EMAIL} or open "Demo credentials" below.`,
-                          tone: 'muted',
-                        },
-                      ],
+                lines: [
+                  {
+                    text: 'Invalid email format.',
+                    tone: 'error',
+                    prefix: '×',
+                  },
+                  {
+                    text: 'Please enter a valid email address (example: name@domain.com).',
+                    tone: 'muted',
+                  },
+                ],
               },
             ]);
           } else {
@@ -255,7 +246,7 @@ export function TerminalWindow({
                 kind: 'lines',
                 lines: [
                   {
-                    text: `Email verified: ${outcome.normalized}`,
+                    text: `Email set: ${outcome.normalized}`,
                     tone: 'success',
                     prefix: '✓',
                   },
@@ -269,11 +260,12 @@ export function TerminalWindow({
             ]);
           }
           focusPrompt();
-        }, 560);
+        }, 280);
         return;
       }
 
       if (result.type === 'verify-password') {
+        const emailToUse = authState.verifiedEmail;
         // Mask echo using placeholder bullets of typed length; never store raw password
         appendEntries([
           {
@@ -283,11 +275,57 @@ export function TerminalWindow({
             isMasked: true,
           },
         ]);
-        setIsVerifying(true);
-        setVerifyingLabel('Validating passphrase...');
 
-        scheduleTimer(() => {
-          if (!result.isMatch) {
+        if (!emailToUse) {
+          setInputShakeKey((k) => k + 1);
+          appendEntries([
+            {
+              kind: 'lines',
+              shouldShake: true,
+              lines: [
+                { text: 'No email provided yet. Run cd email first.', tone: 'error', prefix: '×' },
+              ],
+            },
+          ]);
+          focusPrompt();
+          return;
+        }
+
+        setIsVerifying(true);
+        setVerifyingLabel('Authenticating with backend API...');
+
+        void login({ email: emailToUse, password: result.password })
+          .then((authenticatedUser) => {
+            setIsVerifying(false);
+            setVerifyingLabel('');
+            setAuthState((prev) => ({
+              ...prev,
+              stage: 'granted',
+              verifiedEmail: authenticatedUser.email,
+            }));
+            appendEntries([
+              {
+                kind: 'lines',
+                lines: [
+                  {
+                    text: `Authenticated as ${authenticatedUser.email} (${authenticatedUser.role}).`,
+                    tone: 'success',
+                    prefix: '✓',
+                  },
+                  {
+                    text: 'ACCESS GRANTED — Redirecting to /admin…',
+                    tone: 'accent',
+                    prefix: '→',
+                  },
+                ],
+              },
+            ]);
+            setShowGrantedCard(true);
+            scheduleTimer(() => {
+              router.push('/admin');
+            }, 900);
+          })
+          .catch((error: unknown) => {
             setIsVerifying(false);
             setVerifyingLabel('');
             setInputShakeKey((k) => k + 1);
@@ -301,49 +339,19 @@ export function TerminalWindow({
                 shouldShake: true,
                 lines: [
                   {
-                    text: 'Incorrect password. Please try again.',
+                    text: getErrorMessage(error),
                     tone: 'error',
                     prefix: '×',
                   },
                   {
-                    text: 'Hint: open "Demo credentials" below or press Esc to go back.',
+                    text: 'Retry password or press Esc / type exit to change email.',
                     tone: 'muted',
                   },
                 ],
               },
             ]);
             focusPrompt();
-            return;
-          }
-
-          setVerifyingLabel('Preparing workspace...');
-          scheduleTimer(() => {
-            setIsVerifying(false);
-            setVerifyingLabel('');
-            setAuthState((prev) => ({
-              ...prev,
-              stage: 'granted',
-            }));
-            appendEntries([
-              {
-                kind: 'lines',
-                lines: [
-                  {
-                    text: 'Credentials accepted (frontend demo).',
-                    tone: 'success',
-                    prefix: '✓',
-                  },
-                  {
-                    text: 'ACCESS GRANTED — Welcome back, developer.',
-                    tone: 'accent',
-                    prefix: '→',
-                  },
-                ],
-              },
-            ]);
-            setShowGrantedCard(true);
-          }, 520);
-        }, 520);
+          });
         return;
       }
 
@@ -375,7 +383,7 @@ export function TerminalWindow({
 
       focusPrompt();
     },
-    [authState, isVerifying, appendEntries, scheduleTimer, handleClear, handleRestart, focusPrompt],
+    [authState, isVerifying, appendEntries, scheduleTimer, handleClear, handleRestart, focusPrompt, login, router],
   );
 
   const handleSubmit = () => {
@@ -433,12 +441,6 @@ export function TerminalWindow({
   };
 
   const handleSuggestionSelect = (suggestion: CommandSuggestion) => {
-    if (suggestion.command === '__FILL_DEMO_PASSWORD__') {
-      setInputValue(DEMO_PASSWORD);
-      focusPrompt();
-      return;
-    }
-
     if (suggestion.executeOnClick) {
       executeCommand(suggestion.command);
     } else {
@@ -462,9 +464,9 @@ export function TerminalWindow({
 
   const handleTitleClick = () => {
     const notes = [
-      'Interactive local shell',
+      'Interactive shell connected to backend auth',
       'Tip: try "coffee" or "matrix"',
-      'No backend · 100% browser state',
+      'JWT · HttpOnly cookie session',
     ];
     const next = (titleClicks + 1) % notes.length;
     setTitleClicks(next);
@@ -511,6 +513,7 @@ export function TerminalWindow({
               <AccessGranted
                 verifiedEmail={authState.verifiedEmail}
                 sessionTime={sessionDuration}
+                onOpenDashboard={() => router.push('/admin')}
                 onRestart={handleRestart}
                 onReturnToShell={() => {
                   setShowGrantedCard(false);

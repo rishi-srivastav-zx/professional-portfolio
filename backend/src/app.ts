@@ -9,9 +9,16 @@ import {
   notFoundHandler,
 } from "./middlewares/error.middleware.js";
 import { createAuthRouter } from "./routes/auth.routes.js";
+import { contactRouter } from "./routes/contact.routes.js";
+import { contentRouter } from "./routes/content.routes.js";
+import { crmRouter } from "./routes/crm.routes.js";
 import { healthDbRouter } from "./routes/health-db.routes.js";
 import { healthRouter } from "./routes/health.routes.js";
-import type { LoginRateLimiterOptions } from "./middlewares/rateLimiter.middleware.js";
+import { mediaRouter } from "./routes/media.routes.js";
+import {
+  generalApiRateLimiter,
+  type LoginRateLimiterOptions,
+} from "./middlewares/rateLimiter.middleware.js";
 
 export function createApp(options?: {
   authRateLimiterOptions?: LoginRateLimiterOptions;
@@ -172,8 +179,13 @@ export function createApp(options?: {
     res.status(204).end();
   });
 
+  app.use("/api", generalApiRateLimiter);
   app.use("/api/health/db", healthDbRouter);
   app.use("/api/health", healthRouter);
+  app.use("/api/crm", crmRouter);
+  app.use("/api/contact", contactRouter);
+  app.use("/api/media", mediaRouter);
+  app.use("/api/content", contentRouter);
   app.use(
     "/api/auth",
     createAuthRouter({ rateLimiterOptions: options?.authRateLimiterOptions }),

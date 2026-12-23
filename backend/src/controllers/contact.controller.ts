@@ -1,0 +1,41 @@
+import type { Request, Response } from "express";
+import {
+  createContactMessage,
+  deleteContactMessage,
+  listContactMessages,
+  markContactMessageRead,
+} from "../services/contact.service.js";
+import { AppError } from "../utils/appError.js";
+import { createContactMessageSchema } from "../validators/contact.validator.js";
+
+function extractId(req: Request): string {
+  const raw = req.params.id;
+  const id = Array.isArray(raw) ? raw[0] : raw;
+  if (!id) throw new AppError("Message ID is required.", 400);
+  return id;
+}
+
+export async function submitContact(req: Request, res: Response): Promise<void> {
+  const input = createContactMessageSchema.parse(req.body);
+  const saved = await createContactMessage(input);
+  res.status(201).json({
+    success: true,
+    message: "Message sent successfully!",
+    data: { id: saved.id, createdAt: saved.createdAt },
+  });
+}
+
+export async function getContacts(_req: Request, res: Response): Promise<void> {
+  const result = await listContactMessages();
+  res.status(200).json({ success: true, ...result });
+}
+
+export async function toggleContactRead(req: Request, res: Response): Promise<void> {
+  const updated = await markContactMessageRead(extractId(req));
+  res.status(200).json({ success: true, data: updated });
+}
+
+export async function removeContact(req: Request, res: Response): Promise<void> {
+  await deleteContactMessage(extractId(req));
+  res.status(200).json({ success: true, message: "Message deleted." });
+}

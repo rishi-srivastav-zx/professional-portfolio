@@ -13,15 +13,14 @@ const adminSeedEnvSchema = z.object({
     .max(254, "ADMIN_EMAIL is too long"),
   ADMIN_PASSWORD: z
     .string({ required_error: "ADMIN_PASSWORD is required in backend/.env" })
-    .min(12, "ADMIN_PASSWORD must be at least 12 characters long")
+    .min(8, "ADMIN_PASSWORD must be at least 8 characters long")
     .max(128, "ADMIN_PASSWORD is too long"),
   ADMIN_NAME: z
     .string()
     .trim()
     .min(1)
     .max(100)
-    .optional()
-    .transform((value) => value || "Admin"),
+    .optional(),
 });
 
 async function seedAdmin(): Promise<void> {
@@ -39,36 +38,67 @@ async function seedAdmin(): Promise<void> {
   }
 
   const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } = parsed.data;
+  const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, BCRYPT_SALT_ROUNDS);
 
-  const existingUser = await prisma.user.findUnique({
+  const userWithTargetEmail = await prisma.user.findUnique({
     where: { email: ADMIN_EMAIL },
     select: {
       id: true,
       email: true,
+      name: true,
       role: true,
       isActive: true,
     },
   });
 
-  if (existingUser) {
-    if (existingUser.role !== "ADMIN") {
-      throw new Error(
-        `A non-ADMIN user already exists with email "${ADMIN_EMAIL}". Refusing to overwrite role.`,
-      );
-    }
+  if (userWithTargetEmail && userWithTargetEmail.role !== "ADMIN") {
+    throw new Error(
+      `A non-ADMIN user already exists with email "${ADMIN_EMAIL}". Refusing to overwrite role.`,
+    );
+  }
+
+  const existingAdmin =
+    userWithTargetEmail ??
+    (await prisma.user.findFirst({
+      where: { role: "ADMIN" },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        isActive: true,
+      },
+    }));
+
+  if (existingAdmin) {
+    const updatedAdmin = await prisma.user.update({
+      where: { id: existingAdmin.id },
+      data: {
+        email: ADMIN_EMAIL,
+        passwordHash,
+        role: "ADMIN",
+        isActive: true,
+        ...(ADMIN_NAME ? { name: ADMIN_NAME } : {}),
+      },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        isActive: true,
+      },
+    });
 
     console.log(
-      `[SEED] Admin account already exists (id: ${existingUser.id}, active: ${existingUser.isActive}). Skipping creation.`,
+      `[SEED] Updated existing ADMIN account (id: ${updatedAdmin.id}, email: ${updatedAdmin.email}, role: ${updatedAdmin.role}, active: ${updatedAdmin.isActive}).`,
     );
     return;
   }
 
-  const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, BCRYPT_SALT_ROUNDS);
-
   const createdAdmin = await prisma.user.create({
     data: {
       email: ADMIN_EMAIL,
-      name: ADMIN_NAME,
+      name: ADMIN_NAME || "Admin",
       passwordHash,
       role: "ADMIN",
       isActive: true,
@@ -76,15 +106,13 @@ async function seedAdmin(): Promise<void> {
     select: {
       id: true,
       email: true,
-      name: true,
       role: true,
       isActive: true,
-      createdAt: true,
     },
   });
 
   console.log(
-    `[SEED] Created initial ADMIN account (id: ${createdAdmin.id}, role: ${createdAdmin.role}, active: ${createdAdmin.isActive}).`,
+    `[SEED] Created initial ADMIN account (id: ${createdAdmin.id}, email: ${createdAdmin.email}, role: ${createdAdmin.role}, active: ${createdAdmin.isActive}).`,
   );
 }
 

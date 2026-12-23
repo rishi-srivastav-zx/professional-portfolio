@@ -1,4 +1,6 @@
 export * as authService from "./auth/auth.service";
+export * as contentService from "./content/content.service";
+export * as crmService from "./crm/crm.service";
 export * as healthService from "./health/health.service";
 export {
   getCurrentUser,

@@ -39,8 +39,7 @@ export function TestimonialsSection() {
           <div className="col-xl-10">
             <div className="text-center">
               <h2 className="testimonial-three-title text-heading tw-text-15 tw-itm-title tw-itm-anim">
-                Key engineering responsibilities and production impact at{" "}
-                {exp.company} as a {exp.role}
+                What clients and teams say about working together
               </h2>
             </div>
           </div>

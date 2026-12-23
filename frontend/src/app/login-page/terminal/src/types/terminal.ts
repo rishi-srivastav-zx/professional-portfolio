@@ -70,7 +70,7 @@ export type ParseResult =
   | { type: 'clear' }
   | { type: 'restart' }
   | { type: 'verify-email'; email: string }
-  | { type: 'verify-password'; length: number; isMatch: boolean }
+  | { type: 'verify-password'; password: string; length: number }
   | {
       type: 'output';
       entries: Omit<TerminalEntry, 'id' | 'timestamp'>[];

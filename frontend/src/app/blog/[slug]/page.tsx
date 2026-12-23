@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  Preloader,
   Overlays,
   MagicCursor,
   ToastContainer,
@@ -125,7 +124,6 @@ export default async function BlogDetailPage({
   return (
     <>
       <BlogReadingProgress />
-      <Preloader />
       <Overlays />
       <MagicCursor />
       <ToastContainer />
@@ -211,6 +209,66 @@ export default async function BlogDetailPage({
                         </span>
                       ))}
                     </div>
+
+                    <aside className="blg-author-card" aria-label="About the author">
+                      <img
+                        className="blg-author-card-avatar"
+                        src={post.author?.avatar || "/assets/images/thumbs/rishi-footer-thumb.png"}
+                        alt={post.author?.name || PROFILE.fullName}
+                        width={56}
+                        height={56}
+                      />
+                      <div className="blg-author-card-body">
+                        <div className="blg-author-card-top">
+                          <div>
+                            <span className="blg-author-card-label">Written By</span>
+                            <h2 className="blg-author-card-name">
+                              {post.author?.name || PROFILE.fullName}
+                            </h2>
+                            <p className="blg-author-card-role">
+                              {post.author?.role || PROFILE.shortRole}
+                            </p>
+                          </div>
+                          <div className="blg-author-card-links">
+                            {(post.author?.linkedinUrl ?? PROFILE.contact.linkedinUrl) ? (
+                              <a
+                                href={post.author?.linkedinUrl ?? PROFILE.contact.linkedinUrl}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className="blg-inline-link"
+                              >
+                                <i className="ph-bold ph-linkedin-logo" aria-hidden="true" />
+                                LinkedIn
+                              </a>
+                            ) : null}
+                            {(post.author?.email ?? PROFILE.contact.email) ? (
+                              <a
+                                href={`mailto:${post.author?.email ?? PROFILE.contact.email}`}
+                                className="blg-inline-link"
+                              >
+                                <i className="ph-bold ph-envelope" aria-hidden="true" />
+                                Email
+                              </a>
+                            ) : null}
+                            {(post.author?.portfolioUrl ?? PROFILE.contact.portfolioUrl) ? (
+                              <a
+                                href={post.author?.portfolioUrl ?? PROFILE.contact.portfolioUrl}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className="blg-inline-link"
+                              >
+                                <i className="ph-bold ph-globe" aria-hidden="true" />
+                                Portfolio
+                              </a>
+                            ) : null}
+                          </div>
+                        </div>
+                        <p className="blg-author-card-bio">
+                          {post.author?.bio ||
+                            "Full Stack Developer building scalable apps with React, Next.js, Node.js, TypeScript, and MongoDB."}
+                        </p>
+                      </div>
+                    </aside>
                   </div>
                 </div>
 

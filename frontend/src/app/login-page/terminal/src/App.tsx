@@ -22,7 +22,7 @@ export default function App() {
             </p>
           </div>
           <span className="font-mono text-[11px] sm:text-[12px] text-[#777E8C] whitespace-nowrap shrink-0">
-            Frontend demo · No backend
+            Secure API · HttpOnly Session
           </span>
         </div>
 

@@ -1,4 +1,5 @@
 import { PROFILE } from "@/lib";
+import { HandwrittenSignature } from "@/components/rishi-srivastav-signature/src/components/HandwrittenSignature";
 import { AboutCounters } from "./AboutCounters";
 
 export function AboutSection() {
@@ -17,20 +18,28 @@ export function AboutSection() {
               </div>
             </div>
           </div>
-          <div className="row">
+          <div className="row align-items-start">
             <div className="col-xl-6">
               <div
-                className="about-three-thumb w-100 tw-clip-anim tw-rounded-lg"
+                className="d-flex align-items-start justify-content-center w-100"
+                style={{
+                  padding: "48px 16px 24px",
+                }}
                 data-aos="fade-up"
                 data-aos-duration="1000"
                 data-aos-delay="200"
               >
-                <img
-                  className="tw-anim-img w-100 tw-rounded-lg"
-                  data-animate="true"
-                  src="/assets/images/thumbs/about-three-thumb.png"
-                  alt={PROFILE.fullName}
-                />
+                <div style={{ width: "100%", maxWidth: "560px" }}>
+                  <HandwrittenSignature
+                    showCaption={true}
+                    caption="PERSONAL SIGNATURE"
+                    inkColor="#02080D"
+                    accentColor="#FF5100"
+                    showAccentStroke={true}
+                    loop={true}
+                    pauseBeforeRedrawMs={8500}
+                  />
+                </div>
               </div>
             </div>
             <div className="col-xl-6">
@@ -51,13 +60,20 @@ export function AboutSection() {
                   <div className="tw-hover-btn-wrapper d-inline-block">
                     <a
                       className="tw-btn-circle tw-hover-btn-item tw-hover-btn tw-w-160-px tw-h-160-px lh-1 d-inline-flex justify-content-center align-items-center rounded-circle position-relative overflow-hidden border border-1 border-neutral-200"
+                      style={{ width: "300px", height: "300px" }}
                       href="#experience"
                     >
                       <span className="d-flex flex-column justify-content-center">
-                        <span className="tw-btn-circle-icon text-heading tw-text-8 tw-transition-3 font-heading fw-medium">
+                        <span
+                          className="tw-btn-circle-icon text-heading tw-text-8 tw-transition-3 font-heading fw-medium"
+                          style={{ fontSize: "130px" }}
+                        >
                           1 yr
                         </span>
-                        <span className="text-heading fw-bold text-center tw-transition-3 tw-text-2xl fw-medium">
+                        <span
+                          className="text-heading fw-bold text-center tw-transition-3 tw-text-2xl fw-medium"
+                          style={{ fontSize: "1.35rem" }}
+                        >
                           Full Stack Engineer
                         </span>
                       </span>

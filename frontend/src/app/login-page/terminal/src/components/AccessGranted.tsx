@@ -1,8 +1,9 @@
-import { RotateCcw, Terminal } from '../icons';
+import { ArrowRight, RotateCcw, Terminal } from '../icons';
 
 interface AccessGrantedProps {
   verifiedEmail: string | null;
   sessionTime: string;
+  onOpenDashboard: () => void;
   onRestart: () => void;
   onReturnToShell: () => void;
 }
@@ -10,6 +11,7 @@ interface AccessGrantedProps {
 export function AccessGranted({
   verifiedEmail,
   sessionTime,
+  onOpenDashboard,
   onRestart,
   onReturnToShell,
 }: AccessGrantedProps) {
@@ -56,11 +58,11 @@ export function AccessGranted({
       </p>
 
       <h2 className="font-sans text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#252936] text-balance">
-        Welcome back, developer.
+        Welcome back, admin.
       </h2>
 
       <p className="font-sans text-[15px] text-[#777E8C] mt-2 max-w-md">
-        Your workspace is ready.
+        Authenticated via secure HttpOnly cookie. Redirecting to your CMS dashboard…
       </p>
 
       {/* Clean unboxed session metadata */}
@@ -68,7 +70,7 @@ export function AccessGranted({
         <div className="flex items-center justify-between gap-4">
           <span className="text-[#777E8C]">Verified identity</span>
           <span className="text-[#252936] font-medium truncate">
-            {verifiedEmail ?? 'developer@example.com'}
+            {verifiedEmail ?? 'admin'}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
@@ -77,7 +79,7 @@ export function AccessGranted({
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="text-[#777E8C]">Authentication</span>
-          <span className="text-[#777E8C]">Frontend demo only</span>
+          <span className="text-[#259B69] font-medium">JWT · HttpOnly cookie</span>
         </div>
       </div>
 
@@ -85,25 +87,29 @@ export function AccessGranted({
       <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
         <button
           type="button"
-          onClick={onRestart}
+          onClick={onOpenDashboard}
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#252936] text-[#FFFFFF] text-[13px] font-medium hover:bg-[#343949] transition-colors cursor-pointer whitespace-nowrap w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477BFF]/40"
         >
+          <span>Open Admin Dashboard</span>
+          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+        </button>
+        <button
+          type="button"
+          onClick={onRestart}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#E8E9EC] bg-[#FFFFFF] text-[#252936] text-[13px] font-medium hover:bg-[#FBFBFA] hover:border-[#D5D8DF] transition-colors cursor-pointer whitespace-nowrap w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477BFF]/40"
+        >
           <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
-          Restart demo
+          New login
         </button>
         <button
           type="button"
           onClick={onReturnToShell}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[#E8E9EC] bg-[#FFFFFF] text-[#252936] text-[13px] font-medium hover:bg-[#FBFBFA] hover:border-[#D5D8DF] transition-colors cursor-pointer whitespace-nowrap w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477BFF]/40"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#E8E9EC] bg-[#FFFFFF] text-[#252936] text-[13px] font-medium hover:bg-[#FBFBFA] hover:border-[#D5D8DF] transition-colors cursor-pointer whitespace-nowrap w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477BFF]/40"
         >
           <Terminal className="w-3.5 h-3.5 text-[#777E8C]" strokeWidth={1.75} />
-          View terminal log
+          Log
         </button>
       </div>
-
-      <p className="mt-7 font-sans text-[12px] text-[#777E8C] max-w-sm leading-relaxed">
-        No real authentication occurred. This interactive login runs purely in local browser state with demo credentials.
-      </p>
     </div>
   );
 }

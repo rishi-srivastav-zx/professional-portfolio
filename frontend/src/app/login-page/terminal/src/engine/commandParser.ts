@@ -1,9 +1,4 @@
-import {
-  DEMO_PRIMARY_EMAIL,
-  isAllowedDemoEmail,
-  isValidEmailFormat,
-  verifyDemoPassword,
-} from '../config/demoCredentials';
+import { isValidEmailFormat } from '../config/demoCredentials';
 import type {
   AuthStage,
   AuthState,
@@ -153,8 +148,8 @@ export function getStatusRows(state: AuthState): StatusRow[] {
     },
     {
       label: 'Mode',
-      value: 'Frontend-only demo (no backend auth)',
-      tone: 'muted',
+      value: 'Secure API (JWT · HttpOnly cookie)',
+      tone: 'accent',
     },
   ];
 }
@@ -176,7 +171,7 @@ export function getDirectoryItems(state: AuthState): DirectoryItem[] {
         name: 'email/',
         unlocked: true,
         completed: state.emailVerified,
-        hint: state.emailVerified ? `Verified (${state.verifiedEmail})` : 'Enter allowed demo email',
+        hint: state.emailVerified ? `Entered (${state.verifiedEmail})` : 'Enter your admin email',
       },
       {
         name: 'password/',
@@ -315,13 +310,6 @@ export function getContextSuggestions(state: AuthState): CommandSuggestion[] {
       }
       return [
         {
-          label: DEMO_PRIMARY_EMAIL,
-          command: DEMO_PRIMARY_EMAIL,
-          description: 'Use demo email',
-          primary: true,
-          executeOnClick: false,
-        },
-        {
           label: 'help',
           command: 'help',
           description: 'Command reference',
@@ -337,13 +325,6 @@ export function getContextSuggestions(state: AuthState): CommandSuggestion[] {
     case 'password':
       return [
         {
-          label: 'Use demo password',
-          command: '__FILL_DEMO_PASSWORD__',
-          description: 'Fill demo passphrase into masked prompt',
-          primary: true,
-          executeOnClick: false,
-        },
-        {
           label: 'exit',
           command: 'exit',
           description: 'Back to ~/admin',
@@ -352,7 +333,7 @@ export function getContextSuggestions(state: AuthState): CommandSuggestion[] {
         {
           label: 'restart',
           command: 'restart',
-          description: 'Restart demo',
+          description: 'Restart session',
           executeOnClick: true,
         },
       ];
@@ -398,7 +379,7 @@ export function getAutocompleteCandidates(state: AuthState): string[] {
   if (state.stage === 'email') {
     const nav = state.emailVerified
       ? ['cd password', 'cd ..', 'cd ~']
-      : [DEMO_PRIMARY_EMAIL, 'cd ..', 'cd ~'];
+      : ['cd ..', 'cd ~'];
     return [...nav, ...base];
   }
   return ['restart', 'status', 'whoami', 'help', 'clear'];
@@ -459,10 +440,34 @@ export function parseCommand(rawInput: string, state: AuthState): ParseResult {
       };
     }
 
+    const actualPassword = rawInput.startsWith('!') ? rawInput.slice(1) : rawInput;
+    if (!actualPassword) {
+      return {
+        type: 'output',
+        entries: [
+          {
+            kind: 'lines',
+            lines: [
+              {
+                text: 'Password cannot be empty.',
+                tone: 'error',
+                prefix: '×',
+              },
+              {
+                text: 'Enter your password (prefix with ! to show while typing).',
+                tone: 'muted',
+              },
+            ],
+          },
+        ],
+        shake: true,
+      };
+    }
+
     return {
       type: 'verify-password',
-      length: rawInput.length,
-      isMatch: verifyDemoPassword(rawInput),
+      password: actualPassword,
+      length: actualPassword.length,
     };
   }
 
@@ -484,7 +489,7 @@ export function parseCommand(rawInput: string, state: AuthState): ParseResult {
           helpRows: getHelpRows(state),
           helpNote:
             state.stage === 'email' && !state.emailVerified
-              ? `Demo allowlist: ${DEMO_PRIMARY_EMAIL} · admin@workspace.dev · alex@terminal.io`
+              ? 'Enter your registered admin email address to unlock the password step.'
               : state.stage === 'root'
                 ? 'Start the sequence by typing: cd admin'
                 : 'Tip: Press Tab to autocomplete and Up/Down arrows to browse history.',
@@ -858,7 +863,7 @@ export function parseCommand(rawInput: string, state: AuthState): ParseResult {
           kind: 'lines',
           lines: [
             { text: 'Password authentication initialized.', tone: 'success', prefix: '✓' },
-            { text: 'Enter your password.', tone: 'muted' },
+            { text: 'Enter your password (start with ! to show while typing).', tone: 'muted' },
           ],
         },
       ],
@@ -948,15 +953,12 @@ export function parseCommand(rawInput: string, state: AuthState): ParseResult {
 
 export function evaluateEmailVerification(email: string): {
   ok: boolean;
-  reason?: 'format' | 'allowlist';
+  reason?: 'format';
   normalized: string;
 } {
   const normalized = email.trim().toLowerCase();
   if (!isValidEmailFormat(normalized)) {
     return { ok: false, reason: 'format', normalized };
-  }
-  if (!isAllowedDemoEmail(normalized)) {
-    return { ok: false, reason: 'allowlist', normalized };
   }
   return { ok: true, normalized };
 }

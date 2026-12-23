@@ -46,6 +46,16 @@ export type BlogContentBlock =
       items: string[];
     };
 
+export interface BlogAuthor {
+  name: string;
+  role: string;
+  bio: string;
+  avatar?: string;
+  linkedinUrl?: string;
+  email?: string;
+  portfolioUrl?: string;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -59,5 +69,6 @@ export interface BlogPost {
   updatedAt: string;
   readTime: string;
   featured: boolean;
+  author?: BlogAuthor;
   content: BlogContentBlock[];
 }

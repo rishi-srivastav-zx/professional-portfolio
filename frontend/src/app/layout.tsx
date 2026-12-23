@@ -18,9 +18,6 @@ export const metadata: Metadata = {
     "Dehradun",
   ],
   robots: "INDEX,FOLLOW",
-  icons: {
-    icon: "/assets/images/logo/logo.png",
-  },
 };
 
 export default function RootLayout({

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-  Preloader,
   Overlays,
   MagicCursor,
   ToastContainer,
@@ -73,7 +72,6 @@ export default function BlogPage() {
 
   return (
     <>
-      <Preloader />
       <Overlays />
       <MagicCursor />
       <ToastContainer />
