@@ -29,7 +29,6 @@ const SEARCH_ITEMS: Array<{ id: AdminSectionId; label: string; keywords: string 
   { id: "services", label: "Services", keywords: "offerings features tags marquee" },
   { id: "testimonials", label: "Testimonials / Clients", keywords: "reviews quotes rating" },
   { id: "media", label: "Media Library", keywords: "images uploads imagekit gallery alt text" },
-  { id: "navigation", label: "Navigation & Footer", keywords: "menu header links copyright" },
 ];
 
 export function AdminHeader({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {

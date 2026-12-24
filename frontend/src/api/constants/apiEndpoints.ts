@@ -28,9 +28,13 @@ export const API_ENDPOINTS = {
   CRM: {
     BOOTSTRAP: "/api/crm/bootstrap",
     PROJECTS: "/api/crm/projects",
+    PUBLIC_PROJECTS: "/api/crm/public/projects",
     EXPERIENCES: "/api/crm/experiences",
+    PUBLIC_EXPERIENCES: "/api/crm/public/experiences",
     SERVICES: "/api/crm/services",
+    PUBLIC_SERVICES: "/api/crm/public/services",
     TESTIMONIALS: "/api/crm/testimonials",
+    PUBLIC_TESTIMONIALS: "/api/crm/public/testimonials",
     NAVIGATION: "/api/crm/navigation",
   },
 } as const;

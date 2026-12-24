@@ -140,7 +140,7 @@ export function createEmptyBlogDraft(): Omit<AdminBlogPost, "id" | "updatedAt"> 
     excerpt: "",
     category: "Development",
     tags: [],
-    coverImage: "/assets/images/thumbs/service-fullstack-bright.jpg",
+    coverImage: "",
     coverAlt: "",
     publishedAt: today,
     readTime: "1 min read",

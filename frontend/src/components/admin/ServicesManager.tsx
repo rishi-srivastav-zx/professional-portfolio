@@ -42,13 +42,13 @@ export function ServicesManager() {
   const openNew = () => {
     setFormError("");
     setEditing({
-      number: String(items.length + 1).padStart(2, "0"),
+      number: "",
       title: "",
       description: "",
-      icon: "Layers",
-      thumbnail: "/assets/images/thumbs/service-fullstack-bright.jpg",
+      icon: "",
+      thumbnail: "",
       thumbAlt: "",
-      alignRight: items.length % 2 === 1,
+      alignRight: false,
       features: [],
       visible: true,
     });
@@ -272,10 +272,27 @@ export function ServicesManager() {
                   </div>
                 </div>
                 <div className="cms-srv-pill-media">
-                  <img
-                    src={editing.thumbnail || "/assets/images/thumbs/service-fullstack-bright.jpg"}
-                    alt={editing.thumbAlt || editing.title || "Preview"}
-                  />
+                  {editing.thumbnail ? (
+                    <img
+                      src={editing.thumbnail}
+                      alt={editing.thumbAlt || editing.title || "Preview"}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        minHeight: 100,
+                        display: "grid",
+                        placeItems: "center",
+                        fontSize: 11,
+                        color: "#71717a",
+                        background: "#18181b",
+                      }}
+                    >
+                      No image
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -337,6 +354,8 @@ export function ServicesManager() {
             <ImagePickerField
               label="Stadium Thumbnail Image"
               value={editing.thumbnail}
+              folder="/portfolio/services"
+              preset="default"
               onChange={(thumbnail) => setEditing({ ...editing, thumbnail })}
             />
 

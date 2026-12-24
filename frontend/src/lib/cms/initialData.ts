@@ -375,47 +375,7 @@ export const INITIAL_CMS_STATE: CmsState = {
     },
   ],
 
-  testimonials: [
-    {
-      id: "test-1",
-      clientName: `${PROFILE.experience[0].company} — ${PROFILE.experience[0].role}`,
-      company: PROFILE.experience[0].company,
-      role: `${PROFILE.experience[0].duration} • ${PROFILE.experience[0].location}`,
-      avatar: "/assets/images/thumbs/testimonial-three-thumb1.jpg",
-      videoUrl: PROFILE.contact.portfolioUrl,
-      quote: PROFILE.experience[0].responsibilities.slice(0, 4).join(" "),
-      rating: 5,
-      visible: true,
-      order: 1,
-      updatedAt: NOW,
-    },
-    {
-      id: "test-2",
-      clientName: `${PROFILE.experience[0].company} — APIs, Auth & SEO`,
-      company: PROFILE.experience[0].company,
-      role: `${PROFILE.experience[0].duration} • ${PROFILE.experience[0].location}`,
-      avatar: "/assets/images/thumbs/testimonial-three-thumb2.jpg",
-      videoUrl: PROFILE.contact.linkedinUrl,
-      quote: PROFILE.experience[0].responsibilities.slice(4, 7).join(" "),
-      rating: 5,
-      visible: true,
-      order: 2,
-      updatedAt: DAY_AGO,
-    },
-    {
-      id: "test-3",
-      clientName: `${PROFILE.experience[0].company} — WordPress & Agile`,
-      company: PROFILE.experience[0].company,
-      role: `${PROFILE.experience[0].duration} • ${PROFILE.experience[0].location}`,
-      avatar: "/assets/images/thumbs/testimonial-three-thumb1.jpg",
-      videoUrl: PROFILE.contact.portfolioUrl,
-      quote: PROFILE.experience[0].responsibilities.slice(7).join(" "),
-      rating: 5,
-      visible: true,
-      order: 3,
-      updatedAt: THREE_DAYS_AGO,
-    },
-  ],
+  testimonials: [],
 
   archive: [
     {

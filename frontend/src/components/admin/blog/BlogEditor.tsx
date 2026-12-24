@@ -493,6 +493,8 @@ export function BlogEditor({
                   <ImagePickerField
                     label="Cover Image URL *"
                     value={draft.coverImage}
+                    folder="/portfolio/blogs"
+                    preset="blogFeatured"
                     onChange={(url) => updateField("coverImage", url)}
                   />
                   {errors.coverImage ? <span className="cms-blog-err">{errors.coverImage}</span> : null}

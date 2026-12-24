@@ -1,37 +1,35 @@
-import { PROFILE } from "@/lib";
+"use client";
+
+import { useEffect, useState } from "react";
+import { crmService } from "@/api/services/crm/crm.service";
+import type { TestimonialItem } from "@/types/cms";
 import { TestimonialSlide } from "./TestimonialSlide";
-import type { TestimonialSlideProps } from "@/types";
-
-const exp = PROFILE.experience[0];
-
-const EXPERIENCE_HIGHLIGHTS: TestimonialSlideProps[] = [
-  {
-    thumb: "/assets/images/thumbs/testimonial-three-thumb1.jpg",
-    videoUrl: PROFILE.contact.portfolioUrl,
-    quote: exp.responsibilities.slice(0, 4).join(" "),
-    author: `${exp.company} — ${exp.role}`,
-    role: `${exp.duration} • ${exp.location}`,
-    aosDelay: "200",
-  },
-  {
-    thumb: "/assets/images/thumbs/testimonial-three-thumb2.jpg",
-    videoUrl: PROFILE.contact.linkedinUrl,
-    quote: exp.responsibilities.slice(4, 7).join(" "),
-    author: `${exp.company} — APIs, Auth & SEO`,
-    role: `${exp.duration} • ${exp.location}`,
-    aosDelay: "300",
-  },
-  {
-    thumb: "/assets/images/thumbs/testimonial-three-thumb1.jpg",
-    videoUrl: PROFILE.contact.portfolioUrl,
-    quote: exp.responsibilities.slice(7).join(" "),
-    author: `${exp.company} — WordPress & Agile`,
-    role: `${exp.duration} • ${exp.location}`,
-    aosDelay: "400",
-  },
-];
 
 export function TestimonialsSection() {
+  const [items, setItems] = useState<TestimonialItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    crmService
+      .getPublicTestimonials()
+      .then((rows) => {
+        if (!active) return;
+        setItems(rows);
+      })
+      .catch(() => {
+        if (!active) return;
+        setItems([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section id="testimonials" className="testimonial-three-area pt-120 tw-pb-22">
       <div className="container tw-container-1800-px">
@@ -49,9 +47,27 @@ export function TestimonialsSection() {
             <div className="testimonial-three-slider position-relative z-1">
               <div className="testimonial-three-active swiper-container">
                 <div className="swiper-wrapper">
-                  {EXPERIENCE_HIGHLIGHTS.map((item) => (
-                    <TestimonialSlide key={item.author} {...item} />
-                  ))}
+                  {loading ? (
+                    <div className="w-100 text-center py-5 text-heading">
+                      Loading testimonials...
+                    </div>
+                  ) : items.length === 0 ? (
+                    <div className="w-100 text-center py-5 text-heading">
+                      No testimonials available yet.
+                    </div>
+                  ) : (
+                    items.map((item, idx) => (
+                      <TestimonialSlide
+                        key={item.id}
+                        thumb={item.avatar}
+                        videoUrl={item.videoUrl || ""}
+                        quote={item.quote}
+                        author={item.clientName}
+                        role={item.role || item.company}
+                        aosDelay={String(200 + idx * 100)}
+                      />
+                    ))
+                  )}
                 </div>
               </div>
             </div>

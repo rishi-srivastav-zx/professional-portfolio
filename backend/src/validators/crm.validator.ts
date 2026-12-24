@@ -12,7 +12,7 @@ export const projectSchema = z.object({
   liveUrl: z.string().trim().max(500).default(""),
   githubUrl: z.string().trim().max(500).default(""),
   featured: z.boolean().default(false),
-  status: z.enum(["published", "draft"]).default("draft"),
+  status: z.enum(["published", "draft"]).default("published"),
   order: z.number().int().min(0).optional(),
 });
 

@@ -6,7 +6,10 @@ import { useCms } from "@/lib/cms";
 import type { SkillCategory, SkillItem } from "@/types/cms";
 import { ConfirmDialog, Drawer, ToggleSwitch } from "./AdminPrimitives";
 
-type SkillForm = Omit<SkillItem, "id" | "order"> & { id?: string };
+type SkillForm = Omit<SkillItem, "id" | "order" | "category"> & {
+  id?: string;
+  category: SkillCategory | "";
+};
 
 const CATEGORIES: SkillCategory[] = [
   "Frontend",
@@ -43,7 +46,7 @@ export function SkillsManager() {
           type="button"
           className="cms-btn cms-btn-primary"
           onClick={() =>
-            setEditing({ name: "", category: "Frontend", icon: "Code2", level: 85, visible: true })
+            setEditing({ name: "", category: "", icon: "", level: 50, visible: true })
           }
         >
           <Plus size={14} /> Add Skill
@@ -117,7 +120,11 @@ export function SkillsManager() {
               className="cms-btn cms-btn-primary"
               onClick={() => {
                 if (!editing || !editing.name.trim()) return;
-                upsertSkill(editing);
+                upsertSkill({
+                  ...editing,
+                  name: editing.name.trim(),
+                  category: editing.category || "Frontend",
+                });
                 setEditing(null);
               }}
             >
@@ -134,7 +141,8 @@ export function SkillsManager() {
             </div>
             <div className="cms-field">
               <label className="cms-label">Category</label>
-              <select className="cms-select" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value as SkillCategory })}>
+              <select className="cms-select" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value as SkillCategory | "" })}>
+                <option value="">Select category...</option>
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>

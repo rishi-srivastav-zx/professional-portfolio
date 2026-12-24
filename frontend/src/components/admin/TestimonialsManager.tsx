@@ -47,7 +47,7 @@ export function TestimonialsManager() {
       clientName: "",
       company: "",
       role: "",
-      avatar: "/assets/images/thumbs/testimonial-three-thumb1.jpg",
+      avatar: "",
       videoUrl: "",
       quote: "",
       rating: 5,
@@ -291,11 +291,26 @@ export function TestimonialsManager() {
                   background: "#e5e3dd",
                 }}
               >
-                <img
-                  src={editing.avatar || "/assets/images/thumbs/testimonial-three-thumb1.jpg"}
-                  alt={editing.clientName || "Preview"}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                />
+                {editing.avatar ? (
+                  <img
+                    src={editing.avatar}
+                    alt={editing.clientName || "Preview"}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      display: "grid",
+                      placeItems: "center",
+                      fontSize: 11,
+                      color: "#76736c",
+                    }}
+                  >
+                    No image
+                  </div>
+                )}
                 <span
                   style={{
                     position: "absolute",
@@ -418,6 +433,8 @@ export function TestimonialsManager() {
             <ImagePickerField
               label="Portrait Image"
               value={editing.avatar}
+              folder="/portfolio/testimonials"
+              preset="profile"
               onChange={(avatar) => setEditing({ ...editing, avatar })}
             />
 

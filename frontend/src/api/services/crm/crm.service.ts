@@ -25,6 +25,12 @@ export const crmService = {
   },
 
   // Projects
+  async getPublicProjects(): Promise<ProjectItem[]> {
+    const { data } = await axiosClient.get<{ success: boolean; items: ProjectItem[] }>(
+      API_ENDPOINTS.CRM.PUBLIC_PROJECTS,
+    );
+    return data.items;
+  },
   async createProject(payload: Omit<ProjectItem, "id" | "updatedAt">): Promise<ProjectItem> {
     const { data } = await axiosClient.post<{ success: boolean; data: ProjectItem }>(
       API_ENDPOINTS.CRM.PROJECTS,
@@ -44,6 +50,12 @@ export const crmService = {
   },
 
   // Experiences
+  async getPublicExperiences(): Promise<ExperienceItem[]> {
+    const { data } = await axiosClient.get<{ success: boolean; items: ExperienceItem[] }>(
+      API_ENDPOINTS.CRM.PUBLIC_EXPERIENCES,
+    );
+    return data.items;
+  },
   async createExperience(payload: Omit<ExperienceItem, "id" | "updatedAt">): Promise<ExperienceItem> {
     const { data } = await axiosClient.post<{ success: boolean; data: ExperienceItem }>(
       API_ENDPOINTS.CRM.EXPERIENCES,
@@ -63,6 +75,12 @@ export const crmService = {
   },
 
   // Services
+  async getPublicServices(): Promise<ServiceItem[]> {
+    const { data } = await axiosClient.get<{ success: boolean; items: ServiceItem[] }>(
+      API_ENDPOINTS.CRM.PUBLIC_SERVICES,
+    );
+    return data.items;
+  },
   async createService(payload: Omit<ServiceItem, "id" | "updatedAt">): Promise<ServiceItem> {
     const { data } = await axiosClient.post<{ success: boolean; data: ServiceItem }>(
       API_ENDPOINTS.CRM.SERVICES,
@@ -82,6 +100,12 @@ export const crmService = {
   },
 
   // Testimonials
+  async getPublicTestimonials(): Promise<TestimonialItem[]> {
+    const { data } = await axiosClient.get<{ success: boolean; items: TestimonialItem[] }>(
+      API_ENDPOINTS.CRM.PUBLIC_TESTIMONIALS,
+    );
+    return data.items;
+  },
   async createTestimonial(payload: Omit<TestimonialItem, "id" | "updatedAt">): Promise<TestimonialItem> {
     const { data } = await axiosClient.post<{ success: boolean; data: TestimonialItem }>(
       API_ENDPOINTS.CRM.TESTIMONIALS,

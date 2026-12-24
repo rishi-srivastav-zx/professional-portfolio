@@ -3,7 +3,11 @@ import {
   getBootstrap,
   getExperiences,
   getNavigation,
+  getPublicExperiences,
+  getPublicServices,
+  getPublicTestimonials,
   getProjects,
+  getPublicProjects,
   getServices,
   getTestimonials,
   patchExperience,
@@ -39,6 +43,12 @@ import { requireAdmin } from "../middlewares/role.middleware.js";
  * Explicitly EXCLUDED: Settings, SEO Manager, Skills Manager.
  */
 export const crmRouter = Router();
+
+// Public read-only endpoints for portfolio sections
+crmRouter.get("/public/projects", getPublicProjects);
+crmRouter.get("/public/experiences", getPublicExperiences);
+crmRouter.get("/public/services", getPublicServices);
+crmRouter.get("/public/testimonials", getPublicTestimonials);
 
 crmRouter.use(authenticate, requireAdmin);
 

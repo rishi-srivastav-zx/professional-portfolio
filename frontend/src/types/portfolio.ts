@@ -18,6 +18,8 @@ export interface PortfolioCardProps {
   title: string;
   tags: string[];
   thumb: string;
+  liveUrl?: string;
+  githubUrl?: string;
 }
 
 export interface AwardRowProps {

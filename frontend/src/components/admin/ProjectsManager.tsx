@@ -11,7 +11,10 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
 } from "lucide-react";
+import { contentService } from "@/api/services/content/content.service";
+import { getErrorMessage } from "@/api/utils/errorHandler";
 import { useCms } from "@/lib/cms";
 import type { ContentStatus, ProjectItem } from "@/types/cms";
 import {
@@ -30,14 +33,14 @@ const EMPTY_PROJECT: ProjectFormState = {
   slug: "",
   description: "",
   longDescription: "",
-  category: "Web Application",
+  category: "",
   technologies: [],
-  thumbnail: "/assets/images/thumbs/portfolio-three-thumb1.jpg",
+  thumbnail: "",
   gallery: [],
   liveUrl: "",
   githubUrl: "",
   featured: false,
-  status: "draft",
+  status: "published",
 };
 
 function slugify(value: string): string {
@@ -56,6 +59,8 @@ export function ProjectsManager() {
     duplicateProject,
     toggleProjectStatus,
     reorderProject,
+    addMediaAsset,
+    notify,
   } = useCms();
 
   const [query, setQuery] = useState("");
@@ -65,6 +70,7 @@ export function ProjectsManager() {
   const [formError, setFormError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<ProjectItem | null>(null);
   const [newGalleryUrl, setNewGalleryUrl] = useState("");
+  const [uploadingGallery, setUploadingGallery] = useState(false);
 
   const categories = Array.from(new Set(state.projects.map((p) => p.category)));
 
@@ -111,6 +117,7 @@ export function ProjectsManager() {
           className="cms-btn cms-btn-primary"
           onClick={() => {
             setFormError("");
+            setNewGalleryUrl("");
             setEditing({ ...EMPTY_PROJECT });
           }}
         >
@@ -161,7 +168,11 @@ export function ProjectsManager() {
             title="No projects match your filter"
             description="Try clearing search criteria or create a new project."
             actionLabel="Add Project"
-            onAction={() => setEditing({ ...EMPTY_PROJECT })}
+            onAction={() => {
+              setFormError("");
+              setNewGalleryUrl("");
+              setEditing({ ...EMPTY_PROJECT });
+            }}
           />
         ) : (
           <div className="cms-table-wrap">
@@ -181,7 +192,11 @@ export function ProjectsManager() {
                   <tr key={project.id}>
                     <td>
                       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                        <img src={project.thumbnail} alt={project.title} className="cms-thumb" />
+                        {project.thumbnail ? (
+                          <img src={project.thumbnail} alt={project.title} className="cms-thumb" />
+                        ) : (
+                          <div className="cms-thumb" style={{ display: "grid", placeItems: "center", fontSize: 10, color: "var(--cms-text-muted)" }}>—</div>
+                        )}
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 600 }}>
                             {project.title}
@@ -260,6 +275,7 @@ export function ProjectsManager() {
                         className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
                         onClick={() => {
                           setFormError("");
+                          setNewGalleryUrl("");
                           setEditing({ ...project });
                         }}
                         title="Edit"
@@ -351,7 +367,7 @@ export function ProjectsManager() {
               </div>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 12 }}>
-                {(editing.technologies.length > 0 ? editing.technologies : ["REACT.JS", "NEXT.JS"]).map((tag) => (
+                {editing.technologies.map((tag) => (
                   <span
                     key={tag}
                     style={{
@@ -390,13 +406,22 @@ export function ProjectsManager() {
                   borderRadius: 10,
                   overflow: "hidden",
                   background: "#e5e3dd",
+                  minHeight: 220,
+                  display: "grid",
+                  placeItems: "center",
                 }}
               >
-                <img
-                  src={editing.thumbnail || "/assets/images/thumbs/portfolio-three-thumb1.jpg"}
-                  alt={editing.title || "Project preview"}
-                  style={{ width: "100%", height: 220, objectFit: "cover", display: "block" }}
-                />
+                {editing.thumbnail ? (
+                  <img
+                    src={editing.thumbnail}
+                    alt={editing.title || "Project preview"}
+                    style={{ width: "100%", height: 220, objectFit: "cover", display: "block" }}
+                  />
+                ) : (
+                  <span style={{ fontSize: 12.5, color: "#76736c", fontWeight: 500 }}>
+                    No thumbnail selected
+                  </span>
+                )}
                 {editing.liveUrl ? (
                   <a
                     href={editing.liveUrl}
@@ -479,18 +504,65 @@ export function ProjectsManager() {
             <ImagePickerField
               label="Thumbnail Image"
               value={editing.thumbnail}
+              folder="/portfolio/projects"
+              preset="projectThumbnail"
               onChange={(thumbnail) => setEditing({ ...editing, thumbnail })}
             />
 
             <div className="cms-field">
               <label className="cms-label">Gallery URLs</label>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <input
                   className="cms-input"
+                  style={{ flex: 1, minWidth: 160 }}
                   value={newGalleryUrl}
                   onChange={(e) => setNewGalleryUrl(e.target.value)}
                   placeholder="/assets/images/thumbs/..."
                 />
+                <label
+                  className="cms-btn cms-btn-secondary"
+                  style={{ cursor: uploadingGallery ? "wait" : "pointer", whiteSpace: "nowrap" }}
+                  title="Upload, compress & convert gallery image to WebP"
+                >
+                  <Upload size={14} />
+                  {uploadingGallery ? "Converting..." : "Upload"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                    disabled={uploadingGallery}
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      setUploadingGallery(true);
+                      void contentService
+                        .uploadImageToImageKit(file, "/portfolio/projects/gallery", "projectThumbnail")
+                        .then((res) => {
+                          setEditing((prev) =>
+                            prev ? { ...prev, gallery: [...prev.gallery, res.url] } : prev,
+                          );
+                          addMediaAsset({
+                            fileName: res.name,
+                            url: res.url,
+                            category: "Portfolio",
+                            dimensions: `${res.width} × ${res.height}`,
+                            size: `${Math.max(1, Math.round(res.size / 1024))} KB`,
+                            altText: file.name.replace(/\.[^.]+$/, ""),
+                          });
+                          const pct = res.compression?.compressionPercent;
+                          notify(
+                            "Gallery image uploaded (WEBP)",
+                            pct && pct > 0
+                              ? `Compressed ${pct}% smaller via Sharp and added to gallery.`
+                              : "Optimized via Sharp and added to gallery.",
+                          );
+                        })
+                        .catch((err) => notify("Upload failed", getErrorMessage(err), "error"))
+                        .finally(() => setUploadingGallery(false));
+                    }}
+                  />
+                </label>
                 <button
                   type="button"
                   className="cms-btn cms-btn-secondary"

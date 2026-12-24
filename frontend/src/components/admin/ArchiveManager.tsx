@@ -31,10 +31,10 @@ export function ArchiveManager() {
             setEditing({
               title: "",
               description: "",
-              thumbnail: "/assets/images/thumbs/portfolio-two-thumb1.jpg",
-              category: "Certificate",
+              thumbnail: "",
+              category: "",
               externalUrl: "",
-              year: "2026",
+              year: "",
               visible: true,
             })
           }
@@ -134,7 +134,13 @@ export function ArchiveManager() {
               <label className="cms-label">Description</label>
               <textarea className="cms-textarea" value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
             </div>
-            <ImagePickerField label="Thumbnail" value={editing.thumbnail} onChange={(thumbnail) => setEditing({ ...editing, thumbnail })} />
+            <ImagePickerField
+              label="Thumbnail"
+              value={editing.thumbnail}
+              folder="/portfolio/archive"
+              preset="projectThumbnail"
+              onChange={(thumbnail) => setEditing({ ...editing, thumbnail })}
+            />
             <div className="cms-field">
               <label className="cms-label">External URL</label>
               <input className="cms-input" value={editing.externalUrl} onChange={(e) => setEditing({ ...editing, externalUrl: e.target.value })} placeholder="https://..." />

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Image as ImageIcon, Plus, X } from "lucide-react";
+import { Image as ImageIcon, Plus, Upload, X } from "lucide-react";
+import { contentService } from "@/api/services/content/content.service";
+import { getErrorMessage } from "@/api/utils/errorHandler";
 import { useCms } from "@/lib/cms";
 
 export function formatRelativeTime(iso: string): string {
@@ -244,18 +246,54 @@ export function ImagePickerField({
   label,
   value,
   onChange,
+  folder = "/portfolio/media",
+  preset = "default",
+  onUploaded,
 }: {
   label: string;
   value: string;
   onChange: (url: string) => void;
+  folder?: string;
+  preset?: "blogFeatured" | "blogContent" | "profile" | "projectThumbnail" | "default";
+  onUploaded?: (meta: { fileId: string; url: string; name: string }) => void;
 }) {
-  const { state } = useCms();
+  const { state, addMediaAsset, notify } = useCms();
   const [open, setOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const handleFileUpload = async (file: File) => {
+    setUploading(true);
+    try {
+      const res = await contentService.uploadImageToImageKit(file, folder, preset);
+      onChange(res.url);
+      onUploaded?.({ fileId: res.fileId, url: res.url, name: res.name });
+      addMediaAsset({
+        fileName: res.name,
+        url: res.url,
+        category: "Portfolio",
+        dimensions: `${res.width} × ${res.height}`,
+        size: `${Math.max(1, Math.round(res.size / 1024))} KB`,
+        altText: file.name.replace(/\.[^.]+$/, ""),
+      });
+      const pct = res.compression?.compressionPercent;
+      const fmt = res.compression?.format?.toUpperCase() || "WEBP";
+      notify(
+        `Image uploaded (${fmt})`,
+        pct && pct > 0
+          ? `Compressed ${pct}% smaller via Sharp and saved to Media Library.`
+          : "Optimized via Sharp and saved to Media Library.",
+      );
+    } catch (err) {
+      notify("Upload failed", getErrorMessage(err), "error");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <div className="cms-field">
       <span className="cms-label">{label}</span>
-      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         {value ? (
           <img
             src={value}
@@ -287,10 +325,30 @@ export function ImagePickerField({
         )}
         <input
           className="cms-input"
+          style={{ flex: 1, minWidth: 160 }}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="/assets/images/..."
         />
+        <label
+          className="cms-btn cms-btn-secondary"
+          style={{ cursor: uploading ? "wait" : "pointer", whiteSpace: "nowrap" }}
+          title="Upload, compress & convert image to WebP"
+        >
+          <Upload size={14} />
+          {uploading ? "Converting..." : "Upload"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+            disabled={uploading}
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void handleFileUpload(file);
+            }}
+          />
+        </label>
         <button
           type="button"
           className="cms-btn cms-btn-secondary"
@@ -299,6 +357,9 @@ export function ImagePickerField({
           Browse
         </button>
       </div>
+      <span className="cms-hint" style={{ fontSize: 11.5 }}>
+        Uploaded images are automatically compressed &amp; converted to WebP.
+      </span>
 
       {open ? (
         <div

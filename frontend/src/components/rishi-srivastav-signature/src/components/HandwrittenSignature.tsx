@@ -30,6 +30,8 @@ export interface HandwrittenSignatureProps {
   ariaLabel?: string;
   /** External counter increment to manually trigger a replay */
   replayToken?: number;
+  /** Drawing speed multiplier (default 1.85x faster for crisp pacing) */
+  speed?: number;
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -70,6 +72,7 @@ export function HandwrittenSignature({
   pauseBeforeRedrawMs = 8500,
   ariaLabel = 'Handwritten signature of Rishi Srivastav',
   replayToken = 0,
+  speed = 1.85,
 }: HandwrittenSignatureProps) {
   const uid = useId().replace(/:/g, '');
   const containerRef = useRef<HTMLElement | null>(null);
@@ -220,7 +223,7 @@ export function HandwrittenSignature({
 
     const frame = (now: number) => {
       if (isCancelled) return;
-      const elapsedSec = (now - startTime) / 1000;
+      const elapsedSec = ((now - startTime) / 1000) * speed;
 
       // Subtle overall fade before gentle replay
       if (elapsedSec <= endOfHoldSec) {
@@ -384,7 +387,7 @@ export function HandwrittenSignature({
       isCancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [runId, visibleStrokes, totalDrawSec, loop, isInView, pauseBeforeRedrawMs, prefersReducedMotion]);
+  }, [runId, visibleStrokes, totalDrawSec, loop, isInView, pauseBeforeRedrawMs, prefersReducedMotion, speed]);
 
   const filterTrailId = `sig-trail-glow-${uid}`;
   const filterPulseId = `sig-pulse-glow-${uid}`;

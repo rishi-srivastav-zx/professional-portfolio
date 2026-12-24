@@ -1,31 +1,36 @@
-import { PROFILE } from "@/lib";
-import { PortfolioCard } from "./PortfolioCard";
-import type { PortfolioCardProps } from "@/types";
+"use client";
 
-const WORK_HIGHLIGHTS: PortfolioCardProps[] = [
-  {
-    title: "Enterprise Dashboards",
-    tags: ["REACT.JS", "NEXT.JS"],
-    thumb: "/assets/images/thumbs/portfolio-three-thumb1.jpg",
-  },
-  {
-    title: "User Management Systems",
-    tags: ["CRUD", "MONGODB"],
-    thumb: "/assets/images/thumbs/portfolio-three-thumb2.jpg",
-  },
-  {
-    title: "Activity Logs Dashboard",
-    tags: ["FILTERING", "ANALYTICS"],
-    thumb: "/assets/images/thumbs/portfolio-three-thumb3.jpg",
-  },
-  {
-    title: "SEO & Web Optimization",
-    tags: ["SCHEMA", "METADATA"],
-    thumb: "/assets/images/thumbs/portfolio-three-thumb4.jpg",
-  },
-];
+import { useEffect, useState } from "react";
+import { crmService } from "@/api/services/crm/crm.service";
+import { PROFILE } from "@/lib";
+import type { ProjectItem } from "@/types/cms";
+import { PortfolioCard } from "./PortfolioCard";
 
 export function PortfolioSection() {
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    crmService
+      .getPublicProjects()
+      .then((items) => {
+        if (!active) return;
+        setProjects(items);
+      })
+      .catch(() => {
+        if (!active) return;
+        setProjects([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section
       id="portfolio"
@@ -38,9 +43,26 @@ export function PortfolioSection() {
         <div className="row">
           <div className="col-xl-12">
             <div className="portfolio-three-wrapper d-flex justify-content-between flex-wrap align-items-start position-relative z-1">
-              {WORK_HIGHLIGHTS.map((project) => (
-                <PortfolioCard key={project.title} {...project} />
-              ))}
+              {loading ? (
+                <div className="w-100 text-center py-5 text-heading">
+                  Loading projects...
+                </div>
+              ) : projects.length === 0 ? (
+                <div className="w-100 text-center py-5 text-heading">
+                  No published projects available yet.
+                </div>
+              ) : (
+                projects.map((project) => (
+                  <PortfolioCard
+                    key={project.id}
+                    title={project.title}
+                    tags={project.technologies}
+                    thumb={project.thumbnail}
+                    liveUrl={project.liveUrl}
+                    githubUrl={project.githubUrl}
+                  />
+                ))
+              )}
               <div className="about-three-counter portfolio-three-counter d-inline-block position-absolute bottom-0 start-0">
                 <div className="tw-hover-btn-wrapper d-inline-block">
                   <a

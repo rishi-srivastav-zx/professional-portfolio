@@ -49,7 +49,7 @@ export function NavigationEditor() {
                 ...draft,
                 headerLinks: [
                   ...draft.headerLinks,
-                  { id: `nav-${Date.now()}`, label: "New Link", url: "#", visible: true, order: draft.headerLinks.length + 1 },
+                  { id: `nav-${Date.now()}`, label: "", url: "", visible: true, order: draft.headerLinks.length + 1 },
                 ],
               })
             }
@@ -113,7 +113,7 @@ export function NavigationEditor() {
                 ...draft,
                 footerLinks: [
                   ...draft.footerLinks,
-                  { id: `fnav-${Date.now()}`, label: "Footer Link", url: "#", visible: true, order: draft.footerLinks.length + 1 },
+                  { id: `fnav-${Date.now()}`, label: "", url: "", visible: true, order: draft.footerLinks.length + 1 },
                 ],
               })
             }

@@ -52,20 +52,22 @@ export function AwardRow({
           {year}
         </span>
       </div>
-      <div
-        className={`award-hover-preview${hovered ? " is-visible" : ""}${
-          backgroundImage.includes("dsom-mern-cert")
-            ? " is-cert-landscape"
-            : backgroundImage.includes("adxventure-internship-cert")
-              ? " is-cert-portrait"
-              : ""
-        }`}
-        style={{
-          backgroundImage: `url("${backgroundImage}")`,
-          transform: `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${hovered ? 1 : 0.92})`,
-        }}
-        aria-hidden="true"
-      />
+      {backgroundImage ? (
+        <div
+          className={`award-hover-preview${hovered ? " is-visible" : ""}${
+            backgroundImage.includes("dsom-mern-cert")
+              ? " is-cert-landscape"
+              : backgroundImage.includes("adxventure-internship-cert")
+                ? " is-cert-portrait"
+                : ""
+          }`}
+          style={{
+            backgroundImage: `url("${backgroundImage}")`,
+            transform: `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${hovered ? 1 : 0.92})`,
+          }}
+          aria-hidden="true"
+        />
+      ) : null}
     </div>
   );
 }

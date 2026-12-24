@@ -139,6 +139,24 @@
     $(".body-overlay").removeClass("opened");
   });
 
+  // Close offcanvas menu and scroll smoothly when clicking Blog / Contact / section links
+  $(document).on("click", ".tw-main-menu-mobile a", function (e) {
+    const href = $(this).attr("href");
+    if (!href || href === "#") return;
+
+    $(".tw-offcanvas-2-area").removeClass("opened");
+    $(".body-overlay").removeClass("opened");
+
+    if (href.startsWith("/#") && window.location.pathname === "/") {
+      const targetId = href.slice(2);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        e.preventDefault();
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  });
+
   ////////////////////////////////////////////////////
   // 06. Sidebar Js
   $(".tw-menu-bar").on("click", function () {

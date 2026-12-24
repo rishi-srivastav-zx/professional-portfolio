@@ -12,7 +12,6 @@ import {
   Layers,
   LayoutDashboard,
   MessageSquareQuote,
-  Navigation,
   PanelLeftClose,
   PanelLeftOpen,
   Radio,
@@ -62,7 +61,6 @@ export const ADMIN_NAV_GROUPS: NavGroupDef[] = [
     collapsible: true,
     items: [
       { id: "media", label: "Media Library", icon: ImageIcon, badgeKey: "media" },
-      { id: "navigation", label: "Navigation & Footer", icon: Navigation },
     ],
   },
 ];

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthProvider } from "@/api/contexts";
 import { AdminShortcutListener, ScriptLoader } from "@/components/shared";
 import { PORTFOLIO_STYLESHEETS, PROFILE } from "@/lib";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: `${PROFILE.fullName} - ${PROFILE.shortRole}`,

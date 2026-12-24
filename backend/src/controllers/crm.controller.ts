@@ -12,6 +12,9 @@ import {
   getNavigationConfig,
   listExperiences,
   listProjects,
+  listPublicProjects,
+  listPublicServices,
+  listPublicTestimonials,
   listServices,
   listTestimonials,
   updateExperience,
@@ -43,6 +46,9 @@ export async function getBootstrap(_req: Request, res: Response): Promise<void> 
 }
 
 // Projects
+export async function getPublicProjects(_req: Request, res: Response): Promise<void> {
+  res.status(200).json({ success: true, items: await listPublicProjects() });
+}
 export async function getProjects(_req: Request, res: Response): Promise<void> {
   res.status(200).json({ success: true, items: await listProjects() });
 }
@@ -60,6 +66,9 @@ export async function removeProject(req: Request, res: Response): Promise<void> 
 }
 
 // Experience
+export async function getPublicExperiences(_req: Request, res: Response): Promise<void> {
+  res.status(200).json({ success: true, items: await listExperiences() });
+}
 export async function getExperiences(_req: Request, res: Response): Promise<void> {
   res.status(200).json({ success: true, items: await listExperiences() });
 }
@@ -77,6 +86,9 @@ export async function removeExperience(req: Request, res: Response): Promise<voi
 }
 
 // Services
+export async function getPublicServices(_req: Request, res: Response): Promise<void> {
+  res.status(200).json({ success: true, items: await listPublicServices() });
+}
 export async function getServices(_req: Request, res: Response): Promise<void> {
   res.status(200).json({ success: true, items: await listServices() });
 }
@@ -94,6 +106,9 @@ export async function removeService(req: Request, res: Response): Promise<void> 
 }
 
 // Testimonials
+export async function getPublicTestimonials(_req: Request, res: Response): Promise<void> {
+  res.status(200).json({ success: true, items: await listPublicTestimonials() });
+}
 export async function getTestimonials(_req: Request, res: Response): Promise<void> {
   res.status(200).json({ success: true, items: await listTestimonials() });
 }

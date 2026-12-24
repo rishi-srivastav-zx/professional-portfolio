@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import { contentService } from "@/api/services/content/content.service";
 
 type TinyMCEOnInit = NonNullable<ComponentProps<typeof TinyMCEEditor>["onInit"]>;
 type TinyMCEInstance = Parameters<TinyMCEOnInit>[1];
@@ -88,6 +89,19 @@ export default function JoditEditorWrapper({
       content_style:
         "body { font-family: Inter, Arial, sans-serif; font-size: 15px; line-height: 1.7; padding: 12px; } table { border-collapse: collapse; width: 100%; } table td, table th { border: 1px solid #cbd5e1; padding: 8px 10px; }",
       paste_data_images: true,
+      automatic_uploads: true,
+      images_upload_handler: async (blobInfo: { blob: () => Blob; filename: () => string }) => {
+        const blob = blobInfo.blob();
+        const file = new File([blob], blobInfo.filename() || `editor-image-${Date.now()}.png`, {
+          type: blob.type || "image/png",
+        });
+        const uploaded = await contentService.uploadImageToImageKit(
+          file,
+          "/portfolio/blogs/content",
+          "blogContent",
+        );
+        return uploaded.url;
+      },
       setup: (editor: TinyMCEInstance) => {
         if (showYearToken) {
           editor.ui.registry.addButton("insertYearToken", {

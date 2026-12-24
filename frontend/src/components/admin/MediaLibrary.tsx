@@ -56,10 +56,10 @@ export function MediaLibrary() {
   const [deleteTarget, setDeleteTarget] = useState<UnifiedAsset | null>(null);
   const [newAsset, setNewAsset] = useState({
     fileName: "",
-    url: "/assets/images/thumbs/portfolio-three-thumb1.jpg",
+    url: "",
     category: "Portfolio" as MediaCategory,
-    dimensions: "1200 × 900",
-    size: "220 KB",
+    dimensions: "",
+    size: "",
     altText: "",
   });
 
@@ -465,10 +465,10 @@ export function MediaLibrary() {
                 setAddOpen(false);
                 setNewAsset({
                   fileName: "",
-                  url: "/assets/images/thumbs/portfolio-three-thumb1.jpg",
+                  url: "",
                   category: "Portfolio",
-                  dimensions: "1200 × 900",
-                  size: "220 KB",
+                  dimensions: "",
+                  size: "",
                   altText: "",
                 });
               }}

@@ -32,11 +32,11 @@ export function ExperienceManager() {
   const openNew = () => {
     setError("");
     setEditing({
-      number: String(items.length + 1).padStart(2, "0"),
-      organization: "Experience",
+      number: "",
+      organization: "",
       title: "",
       year: "",
-      backgroundImage: "/assets/images/thumbs/feature-three-thumb1.jpg",
+      backgroundImage: "",
       isCurrent: false,
     });
   };

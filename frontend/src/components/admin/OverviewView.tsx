@@ -85,13 +85,6 @@ export function OverviewView() {
       updatedAt: state.testimonials[0]?.updatedAt ?? lastUpdateIso,
     },
     {
-      id: "navigation",
-      name: "Navigation & Footer",
-      items: `${state.navigation.headerLinks.length} header · ${state.navigation.footerLinks.length} footer`,
-      status: state.navigation.headerLinks.length > 0 ? "Published" : "Needs review",
-      updatedAt: state.navigation.updatedAt,
-    },
-    {
       id: "media",
       name: "Media Library",
       items: `${state.media.length} assets indexed`,

@@ -138,18 +138,8 @@ export function DesktopMenu() {
                 </li>
               </ul>
             </li>
-            <li className="has-dropdown">
+            <li>
               <a href="/blog">Blog</a>
-              <ul className="submenu tw-submenu">
-                <li>
-                  <a href="/blog">All Articles</a>
-                </li>
-                <li>
-                  <a href="/blog/building-scalable-nextjs-apps-without-over-engineering">
-                    Featured Article
-                  </a>
-                </li>
-              </ul>
             </li>
             <li>
               <a href="/#contact">Contact</a>

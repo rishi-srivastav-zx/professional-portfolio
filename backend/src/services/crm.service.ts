@@ -28,6 +28,13 @@ export async function listProjects() {
   return prisma.project.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
 }
 
+export async function listPublicProjects() {
+  return prisma.project.findMany({
+    where: { status: "published" },
+    orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+  });
+}
+
 export async function createProject(input: ProjectInput) {
   try {
     const count = await prisma.project.count();
@@ -101,6 +108,13 @@ export async function listServices() {
   return prisma.service.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
 }
 
+export async function listPublicServices() {
+  return prisma.service.findMany({
+    where: { visible: true },
+    orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+  });
+}
+
 export async function createService(input: ServiceInput) {
   try {
     const count = await prisma.service.count();
@@ -138,6 +152,13 @@ export async function deleteService(id: string) {
 // ---------------------------------------------------------------------------
 export async function listTestimonials() {
   return prisma.testimonial.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
+}
+
+export async function listPublicTestimonials() {
+  return prisma.testimonial.findMany({
+    where: { visible: true },
+    orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+  });
 }
 
 export async function createTestimonial(input: TestimonialInput) {

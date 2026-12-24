@@ -90,10 +90,8 @@ export function ContentEditorView({
   const [excerpt, setExcerpt] = useState(record?.excerpt ?? "");
   const [category, setCategory] = useState(record?.category ?? "Development");
   const [tags, setTags] = useState<string[]>(record?.tags ?? []);
-  const [author, setAuthor] = useState(record?.author ?? PROFILE.fullName);
-  const [featuredImage, setFeaturedImage] = useState(
-    record?.featuredImage ?? "/assets/images/thumbs/service-fullstack-bright.jpg",
-  );
+  const [author, setAuthor] = useState(record?.author ?? "");
+  const [featuredImage, setFeaturedImage] = useState(record?.featuredImage ?? "");
   const [featuredImageFileId, setFeaturedImageFileId] = useState<string | null>(
     record?.featuredImageFileId ?? null,
   );
@@ -526,6 +524,9 @@ export function ContentEditorView({
                 <ImagePickerField
                   label="Featured Image URL *"
                   value={featuredImage}
+                  folder="/portfolio/blogs"
+                  preset="blogFeatured"
+                  onUploaded={(meta) => setFeaturedImageFileId(meta.fileId)}
                   onChange={(url) => {
                     setFeaturedImage(url);
                     setFeaturedImageFileId(null);

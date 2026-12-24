@@ -6,7 +6,10 @@ import { useCms } from "@/lib/cms";
 import type { StatisticItem } from "@/types/cms";
 import { ConfirmDialog, Drawer } from "./AdminPrimitives";
 
-type StatForm = Omit<StatisticItem, "id" | "order"> & { id?: string };
+type StatForm = Omit<StatisticItem, "id" | "order" | "value"> & {
+  id?: string;
+  value: number | "";
+};
 
 export function StatsManager() {
   const { state, upsertStatistic, deleteStatistic, reorderStatistic } = useCms();
@@ -27,7 +30,7 @@ export function StatsManager() {
         <button
           type="button"
           className="cms-btn cms-btn-primary"
-          onClick={() => setEditing({ title: "", value: 0, suffix: "+", description: "" })}
+          onClick={() => setEditing({ title: "", value: "", suffix: "", description: "" })}
         >
           <Plus size={14} /> Add Statistic
         </button>
@@ -68,7 +71,11 @@ export function StatsManager() {
               className="cms-btn cms-btn-primary"
               onClick={() => {
                 if (!editing || !editing.title.trim()) return;
-                upsertStatistic(editing);
+                upsertStatistic({
+                  ...editing,
+                  title: editing.title.trim(),
+                  value: editing.value === "" ? 0 : Number(editing.value),
+                });
                 setEditing(null);
               }}
             >
@@ -86,7 +93,7 @@ export function StatsManager() {
             <div className="cms-grid cms-grid-2">
               <div className="cms-field">
                 <label className="cms-label">Numeric Value</label>
-                <input type="number" className="cms-input" value={editing.value} onChange={(e) => setEditing({ ...editing, value: Number(e.target.value) })} />
+                <input type="number" className="cms-input" value={editing.value} onChange={(e) => setEditing({ ...editing, value: e.target.value === "" ? "" : Number(e.target.value) })} placeholder="e.g. 50" />
               </div>
               <div className="cms-field">
                 <label className="cms-label">Suffix</label>
