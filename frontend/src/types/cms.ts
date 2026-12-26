@@ -19,7 +19,15 @@ export type AdminSectionId =
   | "seo"
   | "media"
   | "navigation"
-  | "settings";
+  | "settings"
+  | "ai-overview"
+  | "ai-knowledge"
+  | "ai-documents"
+  | "ai-processing"
+  | "ai-playground"
+  | "ai-conversations"
+  | "ai-analytics"
+  | "ai-settings";
 
 export type ContentStatus = "published" | "draft";
 

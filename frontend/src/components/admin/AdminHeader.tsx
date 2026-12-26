@@ -29,6 +29,14 @@ const SEARCH_ITEMS: Array<{ id: AdminSectionId; label: string; keywords: string 
   { id: "services", label: "Services", keywords: "offerings features tags marquee" },
   { id: "testimonials", label: "Testimonials / Clients", keywords: "reviews quotes rating" },
   { id: "media", label: "Media Library", keywords: "images uploads imagekit gallery alt text" },
+  { id: "ai-overview", label: "AI Overview", keywords: "ai rag intelligence assistant overview" },
+  { id: "ai-knowledge", label: "Knowledge Sources", keywords: "rag knowledge vectors index faq sync" },
+  { id: "ai-documents", label: "Documents", keywords: "pdf docx txt markdown upload chunks" },
+  { id: "ai-processing", label: "Processing Center", keywords: "jobs queue embedding failed retry pipeline" },
+  { id: "ai-playground", label: "AI Playground", keywords: "test chat sandbox prompt retrieval hindi hinglish" },
+  { id: "ai-conversations", label: "Conversations", keywords: "chat history questions unanswered feedback" },
+  { id: "ai-analytics", label: "Analytics & Feedback", keywords: "tokens cost usage metrics language" },
+  { id: "ai-settings", label: "AI Configuration", keywords: "llm model embeddings temperature system prompt" },
 ];
 
 export function AdminHeader({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {

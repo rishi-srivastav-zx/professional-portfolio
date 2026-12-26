@@ -25,6 +25,16 @@ import { SettingsView } from "./SettingsView";
 import { SkillsManager } from "./SkillsManager";
 import { StatsManager } from "./StatsManager";
 import { TestimonialsManager } from "./TestimonialsManager";
+import {
+  AiAnalyticsView,
+  AiConfigurationView,
+  AiOverviewView,
+  AiPlaygroundView,
+  ConversationsManager,
+  DocumentsManager,
+  KnowledgeSourcesManager,
+  ProcessingCenterView,
+} from "./ai";
 import "./admin.css";
 
 function ActiveSectionView() {
@@ -67,6 +77,22 @@ function ActiveSectionView() {
       return <NavigationEditor />;
     case "settings":
       return <SettingsView />;
+    case "ai-overview":
+      return <AiOverviewView />;
+    case "ai-knowledge":
+      return <KnowledgeSourcesManager />;
+    case "ai-documents":
+      return <DocumentsManager />;
+    case "ai-processing":
+      return <ProcessingCenterView />;
+    case "ai-playground":
+      return <AiPlaygroundView />;
+    case "ai-conversations":
+      return <ConversationsManager />;
+    case "ai-analytics":
+      return <AiAnalyticsView />;
+    case "ai-settings":
+      return <AiConfigurationView />;
     case "overview":
     default:
       return <OverviewView />;

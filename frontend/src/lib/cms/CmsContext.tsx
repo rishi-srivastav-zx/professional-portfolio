@@ -163,6 +163,14 @@ const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
   "media",
   "navigation",
   "settings",
+  "ai-overview",
+  "ai-knowledge",
+  "ai-documents",
+  "ai-processing",
+  "ai-playground",
+  "ai-conversations",
+  "ai-analytics",
+  "ai-settings",
 ];
 
 function sectionFromPathname(pathname: string | null): AdminSectionId {

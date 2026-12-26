@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/api/contexts";
 import { AdminShortcutListener, ScriptLoader } from "@/components/shared";
+import { PortfolioAiWidget } from "@/components/ai-assistant";
 import { PORTFOLIO_STYLESHEETS, PROFILE } from "@/lib";
 import "@/styles/globals.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({
         <AuthProvider>
           <AdminShortcutListener />
           {children}
+          <PortfolioAiWidget />
           <ScriptLoader />
         </AuthProvider>
       </body>

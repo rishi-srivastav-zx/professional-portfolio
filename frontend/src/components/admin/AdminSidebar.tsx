@@ -2,20 +2,28 @@
 
 import { useState, type ComponentType } from "react";
 import {
+  BarChart3,
   Briefcase,
   ChevronDown,
   ChevronRight,
+  Database,
   FileText,
+  FileUp,
   FolderKanban,
   Image as ImageIcon,
   Inbox,
   Layers,
   LayoutDashboard,
   Mail,
+  MessageSquareCode,
   MessageSquareQuote,
+  MessagesSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Radio,
+  SlidersHorizontal,
+  Sparkles,
+  Workflow,
 } from "lucide-react";
 import { useCms } from "@/lib/cms";
 import type { AdminSectionId } from "@/types/cms";
@@ -57,6 +65,21 @@ export const ADMIN_NAV_GROUPS: NavGroupDef[] = [
     ],
   },
   {
+    id: "ai",
+    label: "AI Intelligence",
+    collapsible: true,
+    items: [
+      { id: "ai-overview", label: "AI Overview", icon: Sparkles },
+      { id: "ai-knowledge", label: "Knowledge Sources", icon: Database },
+      { id: "ai-documents", label: "Documents", icon: FileUp },
+      { id: "ai-processing", label: "Processing Center", icon: Workflow },
+      { id: "ai-playground", label: "AI Playground", icon: MessageSquareCode },
+      { id: "ai-conversations", label: "Conversations", icon: MessagesSquare },
+      { id: "ai-analytics", label: "Analytics & Feedback", icon: BarChart3 },
+      { id: "ai-settings", label: "AI Configuration", icon: SlidersHorizontal },
+    ],
+  },
+  {
     id: "platform",
     label: "Configuration",
     collapsible: true,
@@ -87,6 +110,14 @@ export const SECTION_LABELS: Record<AdminSectionId, string> = {
   media: "Media Library",
   navigation: "Navigation & Footer",
   settings: "Settings",
+  "ai-overview": "AI Overview",
+  "ai-knowledge": "Knowledge Sources",
+  "ai-documents": "Documents",
+  "ai-processing": "Processing Center",
+  "ai-playground": "AI Playground",
+  "ai-conversations": "Conversations",
+  "ai-analytics": "Analytics & Feedback",
+  "ai-settings": "AI Configuration",
 };
 
 export function AdminSidebar({
@@ -104,6 +135,7 @@ export function AdminSidebar({
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     main: true,
     content: true,
+    ai: true,
     platform: true,
   });
 
@@ -181,7 +213,7 @@ export function AdminSidebar({
                           key={item.id}
                           type="button"
                           title={collapsed ? item.label : undefined}
-                          className={`cms-nav-item ${active ? "is-active" : ""} ${group.id === "content" && !collapsed ? "is-sub" : ""}`}
+                          className={`cms-nav-item ${active ? "is-active" : ""} ${group.id === "ai" ? "is-ai" : ""} ${group.id === "content" && !collapsed ? "is-sub" : ""}`}
                           onClick={() => {
                             setActiveSection(item.id);
                             onCloseMobile();
