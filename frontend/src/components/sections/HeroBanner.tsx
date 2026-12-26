@@ -1,5 +1,6 @@
 import { PROFILE } from "@/lib";
 import { HeroStats } from "./HeroStats";
+import { MobileSocialCurtain } from "./MobileSocialCurtain";
 
 const SKILLS = [
   "Full Stack Development",
@@ -55,6 +56,7 @@ export function HeroBanner() {
                     </ul>
                   </div>
                 </div>
+                <MobileSocialCurtain />
                 <div
                   className="banner-three-center text-center"
                   data-aos="fade-up"

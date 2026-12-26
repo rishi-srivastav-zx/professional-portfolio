@@ -5,6 +5,19 @@
  * zero visual regression. Add any custom overrides below if needed.
  */
 
+/* Safe horizontal overflow guard without breaking position: sticky */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Compact, balanced sizing for public portfolio technology tag pills */
 .portfolio-three-list.portfolio-list ul {
   gap: 5px !important;
@@ -22,4 +35,665 @@
   width: 5px !important;
   height: 5px !important;
   inset-inline-start: 9px !important;
+}
+
+/* Mobile-safe full-viewport preloader coverage */
+.preloader {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100dvh !important;
+  background: #111 !important;
+  z-index: 99999 !important;
+  overflow: hidden !important;
+}
+
+.preloader svg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.preloader .preloader-heading .load-text {
+  font-size: clamp(18px, 5vw, 30px) !important;
+  letter-spacing: clamp(6px, 2.5vw, 15px) !important;
+  padding-inline-start: clamp(6px, 2.5vw, 15px);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Mobile-only elements must never appear on desktop/tablet (>= 768px) */
+@media screen and (min-width: 768px) {
+  .mobile-header-contact,
+  .hero-mobile-socials {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Mobile Editorial Redesign (320px–767px)
+   Desktop (>= 768px) remains 100% untouched.
+   ========================================================================== */
+@media screen and (max-width: 767px) {
+  /* --- Minimal Editorial Mobile Header --- */
+  .header.header-three {
+    position: sticky !important;
+    top: 0;
+    z-index: 999 !important;
+    background: rgba(247, 246, 243, 0.96) !important;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.1) !important;
+    padding-top: max(10px, env(safe-area-inset-top)) !important;
+    padding-bottom: 10px !important;
+    padding-left: env(safe-area-inset-left) !important;
+    padding-right: env(safe-area-inset-right) !important;
+  }
+
+  .header.header-three::before {
+    display: none !important;
+  }
+
+  .header.header-three > .container {
+    padding-inline: 16px !important;
+  }
+
+  .header-three-logo {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  .header-three-logo .link > span {
+    gap: 8px !important;
+  }
+
+  .header-three-logo svg {
+    width: 24px !important;
+    height: 24px !important;
+    max-height: 24px !important;
+  }
+
+  .header-three-logo span > span {
+    font-size: 16px !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .header-right {
+    gap: 8px !important;
+  }
+
+  .mobile-header-contact {
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 13px;
+    background: #0a0a0a;
+    color: #ffffff !important;
+    font-family: var(--body-font);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    white-space: nowrap;
+    line-height: 1;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .mobile-header-contact:active {
+    background: #27272a;
+  }
+
+  .header-three-menu .tw-offcanvas-open-btn {
+    width: 36px !important;
+    height: 36px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 1px solid rgba(10, 10, 10, 0.16) !important;
+    border-radius: 2px !important;
+  }
+
+  .header-three-menu .tw-offcanvas-open-btn img {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  /* --- Editorial Hero Section --- */
+  /* Account for fixed header over GSAP ScrollSmoother (#smooth-wrapper starts at y=0) */
+  .banner-three-area {
+    background: #f7f6f3 !important;
+    padding: calc(57px + env(safe-area-inset-top)) 0 0 !important;
+    min-height: auto !important;
+    overflow-x: clip !important;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+  }
+
+  .banner-three-area > .container {
+    padding-inline: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .banner-three-area > .container > .row {
+    margin-inline: 0 !important;
+  }
+
+  .banner-three-area > .container > .row > .col-xl-12 {
+    padding-inline: 0 !important;
+  }
+
+  .banner-three-wrapper {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+    text-align: left !important;
+    align-items: start !important;
+  }
+
+  /* 1. Oversized Single-Line DEVELOPER Typography (Behind Portrait, Higher & Larger) */
+  .banner-three-wrapper .banner-three-title {
+    grid-area: 1 / 1 !important;
+    position: relative !important;
+    z-index: 1 !important;
+    align-self: start !important;
+    margin: 0 !important;
+    padding: clamp(42px, 11vw, 60px) 2px 0 !important;
+    width: 100% !important;
+    font-family: var(--heading-font) !important;
+    font-size: clamp(58px, 19.5vw, 136px) !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: -0.025em !important;
+    white-space: nowrap !important;
+    color: #0a0a0a !important;
+    text-align: center !important;
+    line-height: 0.88 !important;
+    user-select: none;
+  }
+
+  /* 2. Large Overlapping Cutout Portrait (In Front of Headline) */
+  .banner-three-wrapper .banner-three-man,
+  .banner-three-wrapper .banner-three-man.position-absolute {
+    grid-area: 1 / 1 !important;
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    align-self: end !important;
+    justify-self: center !important;
+    width: min(86vw, 375px) !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding-top: clamp(46px, 13vw, 68px) !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+  }
+
+  .banner-three-wrapper .banner-three-man img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 54svh !important;
+    object-fit: contain !important;
+    object-position: bottom center !important;
+    display: block !important;
+    margin: 0 auto !important;
+    filter: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* 3. Below-Hero Editorial Band: Intro -> Socials -> Stats -> CTA */
+  .banner-three-wrapper .banner-three-wrap {
+    grid-area: 2 / 1 !important;
+    position: relative !important;
+    z-index: 3 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #f7f6f3 !important;
+    border-top: 1px solid rgba(10, 10, 10, 0.12) !important;
+  }
+
+  /* Prevent AOS from hiding mobile-revealed hero blocks */
+  .banner-three-left[data-aos],
+  .banner-three-right[data-aos],
+  .banner-three-center[data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Introduction Section */
+  .banner-three-left {
+    display: block !important;
+    order: 1 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 24px 16px 20px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.1) !important;
+  }
+
+  .banner-three-left-title {
+    margin: 0 0 18px !important;
+    text-align: left !important;
+    font-family: var(--heading-font) !important;
+    font-size: clamp(22px, 6.4vw, 30px) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.015em !important;
+    text-transform: uppercase !important;
+    color: #0a0a0a !important;
+    line-height: 1.12 !important;
+  }
+
+  .banner-three-list {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-top: 1px solid rgba(10, 10, 10, 0.1);
+  }
+
+  .banner-three-list ul {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+  }
+
+  .banner-three-list ul li {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 7px !important;
+    margin: 0 !important;
+    padding: 12px 8px 0 0 !important;
+    font-family: var(--body-font);
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #18181b !important;
+    line-height: 1.3;
+  }
+
+  .banner-three-list ul li:nth-child(2) {
+    padding: 12px 0 0 12px !important;
+    border-left: 1px solid rgba(10, 10, 10, 0.1);
+  }
+
+  .banner-three-list ul li:nth-child(n + 3) {
+    display: none !important;
+  }
+
+  .banner-three-list ul li span img {
+    width: 12px !important;
+    height: 12px !important;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Seamless Borderless Transparent Social Actions (Mobile Only) */
+  .hero-mobile-socials {
+    order: 2 !important;
+    width: 100%;
+    padding: 8px 8px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .hero-mobile-socials-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero-mobile-social-action {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 10px 2px;
+    color: #18181b;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.22s ease,
+      opacity 0.2s ease;
+  }
+
+  .hero-mobile-social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    perspective: 220px;
+    transform-style: preserve-3d;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.22s ease;
+  }
+
+  .hero-mobile-social-icon i {
+    font-size: 19px;
+    line-height: 1;
+    display: inline-block;
+  }
+
+  .hero-mobile-social-label {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 3px;
+    font-family: var(--body-font);
+    font-size: clamp(9px, 2.55vw, 10.5px);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+    color: #27272a;
+    transition: color 0.22s ease, letter-spacing 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Ephemeral underline — visible only on hover/focus/tap */
+  .hero-mobile-social-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: #0a0a0a;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-mobile-social-action:hover,
+  .hero-mobile-social-action:focus-visible {
+    color: #000000;
+  }
+
+  .hero-mobile-social-action:hover .hero-mobile-social-label,
+  .hero-mobile-social-action:focus-visible .hero-mobile-social-label,
+  .hero-mobile-social-action:active .hero-mobile-social-label {
+    color: #000000;
+    letter-spacing: 0.11em;
+  }
+
+  .hero-mobile-social-action:hover .hero-mobile-social-label::after,
+  .hero-mobile-social-action:focus-visible .hero-mobile-social-label::after,
+  .hero-mobile-social-action:active .hero-mobile-social-label::after {
+    transform: scaleX(1);
+  }
+
+  .hero-mobile-social-action:active {
+    transform: scale(0.92);
+    opacity: 0.78;
+  }
+
+  /* Individual signature micro-interactions (hover / focus / tap only) */
+  @keyframes social-mail-send {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    35% { transform: translate(0, 1.5px) rotate(-4deg); }
+    70% { transform: translate(2px, -3.5px) rotate(-10deg) scale(1.06); }
+    100% { transform: translate(0, -2px) rotate(-6deg) scale(1.06); }
+  }
+
+  @keyframes social-phone-ring {
+    0% { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-14deg) scale(1.08); }
+    45% { transform: rotate(12deg) scale(1.08); }
+    70% { transform: rotate(-8deg) scale(1.05); }
+    100% { transform: rotate(-6deg) scale(1.06); }
+  }
+
+  .hero-mobile-social-action[data-action="linkedin"]:hover .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="linkedin"]:focus-visible .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="linkedin"]:active .hero-mobile-social-icon {
+    transform: translateY(-3px) scale(1.1);
+  }
+
+  .hero-mobile-social-action[data-action="site"]:hover .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="site"]:focus-visible .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="site"]:active .hero-mobile-social-icon {
+    transform: rotateY(180deg) scale(1.08);
+  }
+
+  .hero-mobile-social-action[data-action="email"]:hover .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="email"]:focus-visible .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="email"]:active .hero-mobile-social-icon {
+    animation: social-mail-send 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hero-mobile-social-action[data-action="call"]:hover .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="call"]:focus-visible .hero-mobile-social-icon,
+  .hero-mobile-social-action[data-action="call"]:active .hero-mobile-social-icon {
+    animation: social-phone-ring 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-mobile-social-action,
+    .hero-mobile-social-icon,
+    .hero-mobile-social-label,
+    .hero-mobile-social-label::after {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+
+  /* Statistics — Light + Black Split Editorial Grid */
+  .banner-three-right {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0 !important;
+    order: 3 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.1) !important;
+  }
+
+  .banner-three-right .banner-three-counter-item {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 22px 16px !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 122px;
+  }
+
+  .banner-three-right .banner-three-counter-item:nth-child(1) {
+    background: #ffffff !important;
+    border-right: 1px solid rgba(10, 10, 10, 0.1);
+  }
+
+  .banner-three-right .banner-three-counter-item:nth-child(2) {
+    background: #0a0a0a !important;
+    margin-top: 0 !important;
+  }
+
+  .banner-three-right .banner-three-counter-item:nth-child(3) {
+    display: none !important;
+  }
+
+  .banner-three-right .banner-three-counter-title {
+    font-family: var(--heading-font) !important;
+    font-size: clamp(44px, 13vw, 58px) !important;
+    line-height: 0.9 !important;
+    margin: 0 0 10px !important;
+    letter-spacing: -0.02em;
+  }
+
+  .banner-three-right .banner-three-counter-paragraph {
+    font-family: var(--body-font) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 !important;
+    line-height: 1.3;
+  }
+
+  /* Compact Editorial Tagline + Portfolio CTA */
+  .banner-three-center {
+    order: 4 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 20px 16px 24px !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left !important;
+    background: #f7f6f3;
+  }
+
+  .banner-three-center-title {
+    font-family: var(--body-font) !important;
+    font-size: clamp(14px, 3.9vw, 16px) !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+    color: #3f3f46 !important;
+    -webkit-text-stroke-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 0 14px !important;
+  }
+
+  .banner-three-button {
+    width: 100%;
+    display: block;
+  }
+
+  .banner-three-button a {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 13px 20px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.1em;
+    border-radius: 2px !important;
+    background: #0a0a0a !important;
+    color: #ffffff !important;
+  }
+
+  /* Hide decorative line shape on mobile */
+  .banner-three-line-shape {
+    display: none !important;
+  }
+
+  /* Prevent overflow from wide decorative elements */
+  .portfolio-three-shape {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .footer-three-area {
+    overflow-x: clip;
+  }
+
+  .footer-three-form .form-control {
+    padding-inline: 16px !important;
+  }
+}
+
+/* Ultra-narrow screens (320px–359px) fine-tuning */
+@media screen and (max-width: 359px) {
+  .mobile-header-contact {
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .banner-three-wrapper .banner-three-title {
+    font-size: 18.6vw !important;
+  }
+
+  .banner-three-list ul {
+    grid-template-columns: 1fr;
+  }
+
+  .banner-three-list ul li:nth-child(2) {
+    padding: 10px 0 0 0 !important;
+    border-left: none;
+  }
+}
+
+/* Small & standard mobile refinements (320px–575px) — desktop untouched */
+@media screen and (max-width: 575px) {
+  .about-three-counter {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+
+  .about-three-counter .tw-btn-circle {
+    width: clamp(210px, 64vw, 270px) !important;
+    height: clamp(210px, 64vw, 270px) !important;
+  }
+
+  .about-three-counter .tw-btn-circle-icon {
+    font-size: clamp(96px, 28vw, 130px) !important;
+  }
+
+  .portfolio-three-item {
+    padding: 20px 16px !important;
+  }
+
+  .portfolio-three-counter {
+    position: static !important;
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin-top: 20px !important;
+  }
+
+  .portfolio-three-counter .tw-btn-circle {
+    width: clamp(168px, 50vw, 210px) !important;
+    height: clamp(168px, 50vw, 210px) !important;
+  }
+
+  .portfolio-three-counter .tw-btn-circle .tw-text-2xl {
+    font-size: 1rem !important;
+  }
+
+  .footer-three-form .form-control.tw-h-18 {
+    height: 52px !important;
+  }
+
+  .footer-three-form .form-control.tw-h-196-px {
+    height: 140px !important;
+  }
+
+  .footer-three-form button[type="submit"] {
+    min-height: 48px;
+    font-size: 1rem !important;
+    padding-block: 12px !important;
+  }
 }

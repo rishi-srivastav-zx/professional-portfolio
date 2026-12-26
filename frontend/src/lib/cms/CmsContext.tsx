@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { crmService } from "@/api/services/crm/crm.service";
 import { getErrorMessage } from "@/api/utils/errorHandler";
 import type {
@@ -142,12 +143,62 @@ export interface CmsContextValue {
 
 const CmsContext = createContext<CmsContextValue | undefined>(undefined);
 
+const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
+  "overview",
+  "hero",
+  "about",
+  "projects",
+  "blogs",
+  "queue",
+  "live",
+  "experience",
+  "services",
+  "skills",
+  "statistics",
+  "testimonials",
+  "archive",
+  "contact",
+  "leads",
+  "seo",
+  "media",
+  "navigation",
+  "settings",
+];
+
+function sectionFromPathname(pathname: string | null): AdminSectionId {
+  if (!pathname) return "overview";
+  const match = pathname.match(/^\/admin\/([^/]+)/);
+  if (!match) return "overview";
+  const slug = match[1] as AdminSectionId;
+  return ADMIN_SECTION_IDS.includes(slug) ? slug : "overview";
+}
+
 export function CmsProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [state, setState] = useState<CmsState>(INITIAL_CMS_STATE);
-  const [activeSection, setActiveSection] = useState<AdminSectionId>("overview");
+  const [activeSection, setActiveSectionState] = useState<AdminSectionId>(() =>
+    sectionFromPathname(pathname),
+  );
   const [previewOpen, setPreviewOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  useEffect(() => {
+    const fromUrl = sectionFromPathname(pathname);
+    setActiveSectionState((prev) => (prev === fromUrl ? prev : fromUrl));
+  }, [pathname]);
+
+  const setActiveSection = useCallback(
+    (section: AdminSectionId) => {
+      setActiveSectionState(section);
+      const target = section === "overview" ? "/admin" : `/admin/${section}`;
+      if (pathname !== target) {
+        router.push(target);
+      }
+    },
+    [pathname, router],
+  );
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));

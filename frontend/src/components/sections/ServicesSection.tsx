@@ -33,6 +33,7 @@ export function ServicesSection() {
 
   return (
     <section
+      id="services"
       className="srv-section"
       aria-label="Development services offered"
     >

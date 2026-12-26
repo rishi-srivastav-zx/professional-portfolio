@@ -90,13 +90,13 @@ export function DesktopMenu() {
               <a href="/#about">About Us</a>
             </li>
             <li className="has-dropdown">
-              <a href="/#services">Services</a>
+              <a href="/services">Services</a>
               <ul className="submenu tw-submenu">
                 <li>
-                  <a href="/#services">Our Service</a>
+                  <a href="/services">Our Service</a>
                 </li>
                 <li>
-                  <a href="/#services">Service Details</a>
+                  <a href="/services#services-list">Service Details</a>
                 </li>
               </ul>
             </li>

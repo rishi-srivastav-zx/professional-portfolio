@@ -66,7 +66,31 @@ export function Header() {
           <DesktopMenu />
 
           {/* Header Right Start */}
-          <div className="header-right d-flex align-items-center tw-gap-705">
+          <div className="header-right d-flex align-items-center tw-gap-4">
+            <div className="d-none d-md-flex align-items-center tw-gap-3">
+              <a
+                href="/services"
+                className="text-heading fw-semibold text-uppercase tw-text-sm tw-px-4 tw-py-3 tw-rounded-md hover-text-main-two-600 tw-transition-3"
+                style={{ letterSpacing: "0.04em", textDecoration: "none" }}
+              >
+                Services
+              </a>
+              <a
+                href="/blog"
+                className="text-heading fw-semibold text-uppercase tw-text-sm tw-px-4 tw-py-3 tw-rounded-md hover-text-main-two-600 tw-transition-3"
+                style={{ letterSpacing: "0.04em", textDecoration: "none" }}
+              >
+                Blog
+              </a>
+            </div>
+
+            <a
+              href="/#contact"
+              className="mobile-header-contact d-inline-flex d-md-none"
+            >
+              Contact Me
+            </a>
+
             <div className="header-three-menu">
               <button
                 className="tw-offcanvas-open-btn tw-w-13 tw-h-13 lh-1 d-inline-flex justify-content-center align-items-center tw-transition-3 tw-rounded-md"

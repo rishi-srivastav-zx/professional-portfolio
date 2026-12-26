@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useCms } from "@/lib/cms";
 import { AboutEditor } from "./AboutEditor";
@@ -12,6 +12,7 @@ import { LiveContentManager } from "./queue/LiveContentManager";
 import { QueueManager } from "./queue/QueueManager";
 import { ContactEditor } from "./ContactEditor";
 import { ExperienceManager } from "./ExperienceManager";
+import { FormLeadsManager } from "./FormLeadsManager";
 import { HeroEditor } from "./HeroEditor";
 import { MediaLibrary } from "./MediaLibrary";
 import { NavigationEditor } from "./NavigationEditor";
@@ -56,6 +57,8 @@ function ActiveSectionView() {
       return <ArchiveManager />;
     case "contact":
       return <ContactEditor />;
+    case "leads":
+      return <FormLeadsManager />;
     case "seo":
       return <SeoManager />;
     case "media":
@@ -70,7 +73,7 @@ function ActiveSectionView() {
   }
 }
 
-export function AdminShell() {
+export function AdminShell({ children }: { children?: ReactNode }) {
   const { theme, toasts, dismissToast } = useCms();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -87,7 +90,7 @@ export function AdminShell() {
       <div className="cms-main">
         <AdminHeader onOpenMobileMenu={() => setMobileOpen(true)} />
         <main className="cms-content">
-          <ActiveSectionView />
+          {children ?? <ActiveSectionView />}
         </main>
       </div>
 

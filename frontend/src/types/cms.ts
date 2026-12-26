@@ -15,6 +15,7 @@ export type AdminSectionId =
   | "testimonials"
   | "archive"
   | "contact"
+  | "leads"
   | "seo"
   | "media"
   | "navigation"

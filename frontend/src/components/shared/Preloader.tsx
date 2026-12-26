@@ -1,6 +1,24 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 export function Preloader() {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    // Guaranteed failsafe: always dismiss preloader even if GSAP hasn't loaded
+    // or executes out of order on slower mobile connections.
+    const timer = window.setTimeout(() => {
+      setHidden(true);
+    }, 3200);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (hidden) return null;
+
   return (
-    <div className="preloader">
+    <div className="preloader" aria-hidden="true">
       <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
         <path
           id="preloaderSvg"

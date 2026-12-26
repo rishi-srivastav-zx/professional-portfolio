@@ -11,6 +11,7 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  Mail,
   MessageSquareQuote,
   PanelLeftClose,
   PanelLeftOpen,
@@ -60,6 +61,7 @@ export const ADMIN_NAV_GROUPS: NavGroupDef[] = [
     label: "Configuration",
     collapsible: true,
     items: [
+      { id: "leads", label: "Form Leads", icon: Mail },
       { id: "media", label: "Media Library", icon: ImageIcon, badgeKey: "media" },
     ],
   },
@@ -80,6 +82,7 @@ export const SECTION_LABELS: Record<AdminSectionId, string> = {
   testimonials: "Testimonials / Clients",
   archive: "Archive",
   contact: "Contact Information",
+  leads: "Form Leads",
   seo: "SEO Manager",
   media: "Media Library",
   navigation: "Navigation & Footer",
