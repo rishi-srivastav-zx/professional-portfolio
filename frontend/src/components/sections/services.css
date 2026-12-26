@@ -380,24 +380,121 @@
   }
 }
 
-@media screen and (max-width: 575px) {
+/* Mobile carousel pagination dots (hidden on desktop/tablet) */
+.srv-mobile-dots {
+  display: none;
+}
+
+@media screen and (max-width: 767px) {
+  .srv-section > .container {
+    padding-inline: 0;
+    max-width: 100%;
+  }
+
+  .srv-list {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 18px 8px;
+  }
+
+  .srv-list::-webkit-scrollbar {
+    display: none;
+  }
+
   .srv-card {
-    border-radius: 28px;
-    padding: 1.35rem;
+    flex: 0 0 84vw;
+    max-width: 340px;
+    width: auto;
+    scroll-snap-align: center;
+    margin-left: 0 !important;
+    border-radius: 24px;
+    padding: 1.25rem;
+    opacity: 1 !important;
+    transform: none !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .srv-card .srv-stagger {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .srv-card-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+  }
+
+  .srv-title {
+    font-size: 1.35rem;
+    margin-bottom: 0.45rem;
   }
 
   .srv-description {
-    margin-bottom: 1rem;
-  }
-
-  .srv-tag {
-    font-size: 0.68rem;
-    padding: 0.38rem 0.78rem;
-    white-space: normal;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-bottom: 0.85rem;
   }
 
   .srv-media {
+    border-radius: 16px;
+  }
+
+  .srv-mobile-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 18px;
+    padding-inline: 16px;
+  }
+
+  .srv-mobile-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
+    cursor: pointer;
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.24s ease;
+  }
+
+  .srv-mobile-dot.is-active {
+    width: 24px;
+    background: var(--main-two-600, #ff5100);
+  }
+}
+
+@media screen and (max-width: 575px) {
+  .srv-card {
     border-radius: 22px;
+    padding: 1.15rem;
+  }
+
+  .srv-description {
+    margin-bottom: 0.8rem;
+  }
+
+  .srv-tag {
+    font-size: 0.66rem;
+    padding: 0.34rem 0.7rem;
+    white-space: nowrap;
+  }
+
+  .srv-media {
+    border-radius: 14px;
   }
 }
 
