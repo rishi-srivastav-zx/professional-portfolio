@@ -28,7 +28,13 @@ export function createApp(options?: {
 
   app.set("trust proxy", env.TRUST_PROXY_VALUE);
 
-  app.use(helmet());
+  // Guard ESM/CJS interop typing differences between helmet@8 + TypeScript 5.9 NodeNext on Vercel
+  const helmetFactory = (
+    typeof helmet === "function"
+      ? helmet
+      : (helmet as unknown as { default: () => express.RequestHandler }).default
+  ) as () => express.RequestHandler;
+  app.use(helmetFactory());
   app.use(
     cors({
       origin(origin, callback) {
