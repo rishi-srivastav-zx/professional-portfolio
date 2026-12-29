@@ -14,7 +14,7 @@ import { ServiceVisual } from "@/components/rishi-srivastav-—-services/src/com
 import { PROFILE } from "@/lib";
 import "./services-page.css";
 
-const HERO_IMAGE = "/assets/images/services/hero_dev_composition_1798028017571.jpg";
+const HERO_IMAGE = "/assets/images/services/hero_dev_composition_1798028017571.webp";
 
 export function ServicesPageView() {
   const [activeServiceId, setActiveServiceId] = useState<string>(SERVICES[0].id);

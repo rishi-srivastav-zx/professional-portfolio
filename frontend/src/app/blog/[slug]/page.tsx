@@ -57,7 +57,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${post.title} — ${PROFILE.fullName}`,
+    title: post.title,
     description: post.excerpt,
     keywords: post.tags,
     alternates: {
@@ -122,6 +122,75 @@ export default async function BlogDetailPage({
     ...others.filter((p) => p.category === post.category),
     ...others.filter((p) => p.category !== post.category),
   ].slice(0, 3);
+
+  const serviceLinkByCategory: Record<
+    string,
+    { label: string; href: string }
+  > = {
+    "React & Next.js": {
+      label: "Frontend & Next.js Development",
+      href: "/services#frontend-development",
+    },
+    Backend: {
+      label: "Backend & REST API Development",
+      href: "/services#backend-api-development",
+    },
+    Development: {
+      label: "Admin Dashboard & CMS Development",
+      href: "/services#admin-dashboard-cms",
+    },
+    JavaScript: {
+      label: "Frontend Development Services",
+      href: "/services#frontend-development",
+    },
+    "AI & Technology": {
+      label: "Full-Stack Web Development",
+      href: "/services#full-stack-web-development",
+    },
+    "Personal Learnings": {
+      label: "Website Maintenance & Engineering Support",
+      href: "/services#maintenance-support",
+    },
+  };
+
+  const projectLinkByCategory: Record<
+    string,
+    { label: string; href: string }
+  > = {
+    "React & Next.js": {
+      label: "Enterprise Dashboards Case Study",
+      href: "/projects/enterprise-dashboards",
+    },
+    Backend: {
+      label: "User Management Systems Case Study",
+      href: "/projects/user-management-systems",
+    },
+    Development: {
+      label: "Activity Logs Dashboard Case Study",
+      href: "/projects/activity-logs-dashboard",
+    },
+    JavaScript: {
+      label: "Enterprise Dashboards Case Study",
+      href: "/projects/enterprise-dashboards",
+    },
+    "AI & Technology": {
+      label: "Activity Logs Dashboard Case Study",
+      href: "/projects/activity-logs-dashboard",
+    },
+    "Personal Learnings": {
+      label: "User Management Systems Case Study",
+      href: "/projects/user-management-systems",
+    },
+  };
+
+  const contextualService = serviceLinkByCategory[post.category] ?? {
+    label: "Web Development Services",
+    href: "/services",
+  };
+  const contextualProject = projectLinkByCategory[post.category] ?? {
+    label: "Portfolio Projects",
+    href: "/projects",
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -239,6 +308,43 @@ export default async function BlogDetailPage({
                         </span>
                       ))}
                     </div>
+
+                    <nav
+                      aria-label="Related services and projects"
+                      style={{
+                        marginTop: 28,
+                        padding: "18px 20px",
+                        borderRadius: 12,
+                        border: "1px solid rgba(2, 8, 13, 0.1)",
+                        background: "#ffffff",
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "10px 20px",
+                        alignItems: "center",
+                        fontSize: 14,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontWeight: 700,
+                          color: "#02080d",
+                          fontSize: 12,
+                          textTransform: "uppercase",
+                          letterSpacing: "0.08em",
+                        }}
+                      >
+                        Explore Next:
+                      </span>
+                      <Link href={contextualService.href} className="blg-inline-link">
+                        {contextualService.label}
+                      </Link>
+                      <Link href={contextualProject.href} className="blg-inline-link">
+                        {contextualProject.label}
+                      </Link>
+                      <Link href="/about" className="blg-inline-link">
+                        About {PROFILE.fullName}
+                      </Link>
+                    </nav>
 
                     <aside className="blg-author-card" aria-label="About the author">
                       <img

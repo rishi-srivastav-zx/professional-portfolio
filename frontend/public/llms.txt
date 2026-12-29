@@ -11,10 +11,21 @@
 - Focus Areas: Full-stack web applications, REST API development, admin dashboards, RBAC authentication, activity logs, CRUD platforms, technical SEO, and performance optimization.
 
 ## Primary Pages
-- [Home](https://rishisrivastav3d.vercel.app/): Overview, about, services, featured projects, experience, and contact.
-- [Services](https://rishisrivastav3d.vercel.app/services): Detailed breakdown of web development, full-stack, frontend, backend/API, admin dashboard/CMS, redesign, SEO, and maintenance services.
-- [Projects](https://rishisrivastav3d.vercel.app/projects): Portfolio projects with architecture notes, technologies, and case study details.
-- [Blog](https://rishisrivastav3d.vercel.app/blog): Technical essays and engineering notes on Next.js, Node.js, REST APIs, dashboards, JavaScript, and AI workflows.
+- [Home](https://rishicodeworks.vercel.app): Overview, about, services, featured projects, experience, and contact.
+- [About](https://rishicodeworks.vercel.app/about): Background, engineering experience, skills, education, and certifications.
+- [Services](https://rishicodeworks.vercel.app/services): Detailed breakdown of web development, full-stack, frontend, backend/API, admin dashboard/CMS, redesign, SEO, and maintenance services.
+- [Projects](https://rishicodeworks.vercel.app/projects): Portfolio projects with architecture notes, technologies, and case study details.
+- [Blog](https://rishicodeworks.vercel.app/blog): Technical essays and engineering notes on Next.js, Node.js, REST APIs, dashboards, JavaScript, and AI workflows.
+- [Contact](https://rishicodeworks.vercel.app/contact): Project inquiries, role discussions, and direct contact details.
+- [Sitemap](https://rishicodeworks.vercel.app/sitemap): HTML directory of all public pages and policies.
+
+## Legal & Policies
+- [Privacy Policy](https://rishicodeworks.vercel.app/privacy-policy)
+- [Terms & Conditions](https://rishicodeworks.vercel.app/terms-and-conditions)
+- [Cookie Policy](https://rishicodeworks.vercel.app/cookie-policy)
+- [Disclaimer](https://rishicodeworks.vercel.app/disclaimer)
+- [Refund Policy](https://rishicodeworks.vercel.app/refund-policy)
+- [Acceptable Use Policy](https://rishicodeworks.vercel.app/acceptable-use-policy)
 
 ## Contact
 - Email: rishisrivastav4343@gmail.com

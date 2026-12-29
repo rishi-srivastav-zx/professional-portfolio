@@ -18,7 +18,7 @@ export const PROFILE: ProfileData = {
     phoneHref: "tel:+919411775419",
     email: "rishisrivastav4343@gmail.com",
     linkedinUrl: "https://www.linkedin.com/in/rishi-srivastav-13a017293",
-    portfolioUrl: "https://rishisrivastav3d.vercel.app/",
+    portfolioUrl: "https://rishicodeworks.vercel.app",
   },
   skills: {
     topSkills: ["TypeScript", "Docker Products", "Postman API"],

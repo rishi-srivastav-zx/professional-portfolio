@@ -26,7 +26,7 @@ const SERVICES_OG_IMAGE =
   "/assets/images/services/hero_dev_composition_1798028017571.jpg";
 
 export const metadata: Metadata = {
-  title: `Services — ${PROFILE.fullName} | ${PROFILE.shortRole}`,
+  title: `Web Development Services — ${PROFILE.fullName}`,
   description:
     "Web development services by Rishi Srivastav: custom websites, React & Next.js apps, Node.js APIs, admin dashboards, redesigns, and technical SEO.",
   alternates: {

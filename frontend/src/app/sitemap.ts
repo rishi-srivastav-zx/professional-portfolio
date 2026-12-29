@@ -13,11 +13,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   // Match homepage canonical format (no trailing slash, consistent with metadataBase)
+  // Static routes intentionally omit `lastModified` to avoid fabricated dates.
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: siteUrl,
       changeFrequency: "weekly",
       priority: 1.0,
+    },
+    {
+      url: `${siteUrl}/about`,
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
     {
       url: `${siteUrl}/services`,
@@ -33,6 +39,46 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteUrl}/blog`,
       changeFrequency: "weekly",
       priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/contact`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/sitemap`,
+      changeFrequency: "weekly",
+      priority: 0.4,
+    },
+    {
+      url: `${siteUrl}/privacy-policy`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/terms-and-conditions`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/cookie-policy`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/disclaimer`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/refund-policy`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/acceptable-use-policy`,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
   ];
 

@@ -246,7 +246,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       description:
         "Building complete, scalable and responsive web applications with modern frontend and backend technologies.",
       icon: "Layers",
-      thumbnail: "/assets/images/thumbs/service-fullstack-bright.jpg",
+      thumbnail: "/assets/images/thumbs/service-fullstack-bright.webp",
       features: ["React.js", "Next.js", "TypeScript", "JavaScript"],
       visible: true,
       order: 1,
@@ -259,7 +259,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       description:
         "Developing structured backend systems, REST APIs, database integrations and secure server-side functionality.",
       icon: "Server",
-      thumbnail: "/assets/images/thumbs/service-backend-api-bright.jpg",
+      thumbnail: "/assets/images/thumbs/service-backend-api-bright.webp",
       alignRight: true,
       features: ["Node.js", "Express.js", "REST APIs", "MongoDB", "PostgreSQL"],
       visible: true,
@@ -273,7 +273,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       description:
         "Creating functional admin panels, user management systems, role-based access control and data-driven dashboards.",
       icon: "ShieldCheck",
-      thumbnail: "/assets/images/thumbs/service-dashboards-auth-bright.jpg",
+      thumbnail: "/assets/images/thumbs/service-dashboards-auth-bright.webp",
       features: [
         "React.js",
         "Next.js",
@@ -292,7 +292,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       description:
         "Transforming designs into responsive, accessible and interactive web interfaces with smooth user experiences.",
       icon: "Layout",
-      thumbnail: "/assets/images/thumbs/service-frontend-ui-bright.jpg",
+      thumbnail: "/assets/images/thumbs/service-frontend-ui-bright.webp",
       alignRight: true,
       features: ["HTML5", "CSS3", "Tailwind CSS", "JavaScript", "Framer Motion"],
       visible: true,
@@ -541,7 +541,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       ogDescription:
         "Articles on architecture, frontend craftsmanship, and backend engineering.",
       ogImage: "/assets/images/thumbs/service-fullstack-bright.jpg",
-      canonicalUrl: `${PROFILE.contact.portfolioUrl}blog`,
+      canonicalUrl: `${PROFILE.contact.portfolioUrl}/blog`,
       robotsIndex: true,
       robotsFollow: true,
       updatedAt: THREE_DAYS_AGO,
@@ -556,7 +556,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       ogTitle: "ACCESS:// TERMINAL",
       ogDescription: "Private workspace access.",
       ogImage: "/assets/images/thumbs/service-dashboards-auth-bright.jpg",
-      canonicalUrl: `${PROFILE.contact.portfolioUrl}login-page`,
+      canonicalUrl: `${PROFILE.contact.portfolioUrl}/login-page`,
       robotsIndex: false,
       robotsFollow: false,
       updatedAt: WEEK_AGO,
@@ -689,7 +689,7 @@ export const INITIAL_CMS_STATE: CmsState = {
   settings: {
     siteName: "Rishi Portfolio",
     tagline: "Software Engineer & Full Stack Developer",
-    domain: "https://rishisrivastav3d.vercel.app",
+    domain: "https://rishicodeworks.vercel.app",
     language: "en",
     timezone: "Asia/Kolkata",
     maintenanceMode: false,

@@ -73,6 +73,13 @@ export function Header() {
           <div className="header-right d-flex align-items-center tw-gap-4">
             <div className="d-none d-md-flex align-items-center tw-gap-3">
               <Link
+                href="/about"
+                className="text-heading fw-semibold text-uppercase tw-text-sm tw-px-4 tw-py-3 tw-rounded-md hover-text-main-two-600 tw-transition-3"
+                style={{ letterSpacing: "0.04em", textDecoration: "none" }}
+              >
+                About
+              </Link>
+              <Link
                 href="/services"
                 className="text-heading fw-semibold text-uppercase tw-text-sm tw-px-4 tw-py-3 tw-rounded-md hover-text-main-two-600 tw-transition-3"
                 style={{ letterSpacing: "0.04em", textDecoration: "none" }}
@@ -96,7 +103,7 @@ export function Header() {
             </div>
 
             <Link
-              href="/#contact"
+              href="/contact"
               className="mobile-header-contact d-inline-flex d-md-none"
             >
               Contact Me
@@ -121,7 +128,7 @@ export function Header() {
             <div className="header-three-button d-none d-md-block">
               <Link
                 className="tw-hover-btn bg-black text-white fw-bold tw-py-4 tw-px-10 d-inline-block hover-text-white text-uppercase tw-rounded-md"
-                href="/#contact"
+                href="/contact"
               >
                 contact me
                 <span className="tw-hover-btn-circle-dot bg-main-two-600"></span>

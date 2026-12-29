@@ -7,8 +7,7 @@ import { PROFILE } from "./profile";
 export function getSiteUrl(): string {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    PROFILE.contact.portfolioUrl ||
-    "https://rishisrivastav3d.vercel.app";
+    "https://rishicodeworks.vercel.app";
   return raw.replace(/\/+$/, "");
 }
 

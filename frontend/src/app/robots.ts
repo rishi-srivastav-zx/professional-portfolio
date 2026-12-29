@@ -1,6 +1,26 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/seo";
 
+const PUBLIC_ALLOW = [
+  "/",
+  "/about",
+  "/services",
+  "/projects",
+  "/projects/",
+  "/blog",
+  "/blog/",
+  "/contact",
+  "/sitemap",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  "/cookie-policy",
+  "/disclaimer",
+  "/refund-policy",
+  "/acceptable-use-policy",
+];
+
+const PRIVATE_DISALLOW = ["/admin", "/admin/", "/login-page", "/api/"];
+
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
 
@@ -8,28 +28,31 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/services", "/projects", "/projects/", "/blog", "/blog/"],
-        disallow: ["/admin", "/admin/", "/login-page", "/api/"],
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
       },
-      // Search & answer retrieval crawlers (explicitly allowed for discovery & citations)
+      // Search indexing & user-initiated retrieval crawlers (explicitly allowed for discovery & citations)
       {
         userAgent: [
           "Googlebot",
           "Bingbot",
           "OAI-SearchBot",
+          "ChatGPT-User",
           "PerplexityBot",
+          "Claude-SearchBot",
+          "Claude-User",
           "Applebot",
           "DuckDuckBot",
         ],
-        allow: ["/", "/services", "/projects", "/projects/", "/blog", "/blog/"],
-        disallow: ["/admin", "/admin/", "/login-page", "/api/"],
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
       },
-      // Model training crawlers — currently allowed for brand/entity visibility.
-      // Switch to disallow: ["/"] if you prefer to opt out of AI model training.
+      // AI model training crawlers — separated explicitly from search/retrieval crawlers.
+      // Currently allowed for brand/entity understanding; change `allow` to `disallow: ["/"]` to opt out.
       {
         userAgent: ["GPTBot", "Google-Extended", "ClaudeBot"],
-        allow: ["/", "/services", "/projects", "/projects/", "/blog", "/blog/"],
-        disallow: ["/admin", "/admin/", "/login-page", "/api/"],
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

@@ -76,6 +76,12 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={`${PROFILE.fullName} — Engineering Blog RSS Feed`}
+          href="/rss.xml"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"

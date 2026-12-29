@@ -26,7 +26,7 @@ import { getPublishedProjectsServer } from "@/lib/projects";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: `Projects — ${PROFILE.fullName} | ${PROFILE.shortRole}`,
+  title: `Projects & Case Studies — ${PROFILE.fullName}`,
   description:
     "Explore full-stack web applications, enterprise admin dashboards, REST APIs, and optimization projects engineered by Rishi Srivastav.",
   alternates: {

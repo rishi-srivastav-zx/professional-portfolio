@@ -19,7 +19,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "A practical breakdown of folder boundaries, Server vs Client Components, and keeping full-stack architecture calm as features grow.",
     category: "React & Next.js",
     tags: ["Next.js", "React", "TypeScript", "Architecture"],
-    coverImage: "/assets/images/thumbs/service-fullstack-bright.jpg",
+    coverImage: "/assets/images/thumbs/service-fullstack-bright.webp",
     coverAlt:
       "Bright orange and coral 3D flowing ribbon planes representing layered full-stack Next.js architecture",
     publishedAt: "2026-12-10",
@@ -127,7 +127,7 @@ export function CategoryFilter({ items }: { items: string[] }) {
       "Consistent status codes, predictable response shapes, request validation, and separating routes from business logic without unnecessary boilerplate.",
     category: "Backend",
     tags: ["Node.js", "Express.js", "REST APIs", "MongoDB"],
-    coverImage: "/assets/images/thumbs/service-backend-api-bright.jpg",
+    coverImage: "/assets/images/thumbs/service-backend-api-bright.webp",
     coverAlt:
       "Cream, alabaster, and champagne-gold 3D architectural columns connected by glass conduits representing REST API systems",
     publishedAt: "2026-11-28",
@@ -204,7 +204,7 @@ export function sendError(res: Response, message: string, status = 400) {
       "Lessons from building CRUD panels, role-based access flows, and activity logs where clarity and hierarchy matter more than flashy charts.",
     category: "Development",
     tags: ["Dashboards", "RBAC", "UI/UX", "CRUD"],
-    coverImage: "/assets/images/thumbs/service-dashboards-auth-bright.jpg",
+    coverImage: "/assets/images/thumbs/service-dashboards-auth-bright.webp",
     coverAlt:
       "Bright lavender, pastel pink, and sky-blue light-mode admin dashboard interface with analytics and security verification card",
     publishedAt: "2026-11-12",
@@ -268,7 +268,7 @@ export function can(role: Role, capability: string): boolean {
       "Skipping clever one-liners in favour of readable async flows, safe data transforms, AbortController cleanup, and clean state updates.",
     category: "JavaScript",
     tags: ["JavaScript", "TypeScript", "Async", "Frontend"],
-    coverImage: "/assets/images/thumbs/service-frontend-ui-bright.jpg",
+    coverImage: "/assets/images/thumbs/service-frontend-ui-bright.webp",
     coverAlt:
       "Sky blue, mint, and cream studio preview of responsive desktop and mobile web interfaces",
     publishedAt: "2026-10-22",
@@ -341,7 +341,7 @@ export function can(role: Role, capability: string): boolean {
       "Using AI assistants as a sharp thinking partner for architecture checks, edge-case testing, and documentation—without handing over engineering judgment.",
     category: "AI & Technology",
     tags: ["AI", "Workflow", "Engineering", "Productivity"],
-    coverImage: "/assets/images/thumbs/blog-ai-workflows.jpg",
+    coverImage: "/assets/images/thumbs/blog-ai-workflows.webp",
     coverAlt:
       "Minimalist glass prisms and architectural geometric blocks on warm stone representing structured AI developer workflows",
     publishedAt: "2026-10-04",
@@ -388,7 +388,7 @@ export function can(role: Role, capability: string): boolean {
       "Why reading the error message properly, writing small notes, and shipping imperfect progress quietly outperforms chasing hype.",
     category: "Personal Learnings",
     tags: ["Learning", "Debugging", "Craft", "Notes"],
-    coverImage: "/assets/images/thumbs/blog-debugging-notes.jpg",
+    coverImage: "/assets/images/thumbs/blog-debugging-notes.webp",
     coverAlt:
       "Minimal sunlit stone desk with an open grid notebook, espresso cup, fountain pen, and laptop edge",
     publishedAt: "2026-09-18",
