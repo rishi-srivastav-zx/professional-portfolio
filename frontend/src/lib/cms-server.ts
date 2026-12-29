@@ -9,9 +9,11 @@ import type {
 } from "@/types/cms";
 
 function getApiBaseUrl(): string | null {
-  const base = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const base =
+    process.env.BACKEND_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!base) return null;
-  return base.replace(/\/+$/, "");
+  return base.replace(/\/+$/, "") + "/";
 }
 
 interface BackendContentItem {
@@ -130,7 +132,7 @@ export async function getPublicServicesServer(): Promise<ServiceItem[]> {
   }
 
   try {
-    const res = await fetch(`${apiBase}/api/crm/public/services`, {
+    const res = await fetch(new URL("api/crm/public/services", apiBase), {
       next: { revalidate: 300 },
     });
     if (!res.ok) return [];
@@ -154,7 +156,7 @@ export async function getPublicExperiencesServer(): Promise<ExperienceItem[]> {
   }
 
   try {
-    const res = await fetch(`${apiBase}/api/crm/public/experiences`, {
+    const res = await fetch(new URL("api/crm/public/experiences", apiBase), {
       next: { revalidate: 300 },
     });
     if (!res.ok) return [];
@@ -178,7 +180,7 @@ export async function getPublicTestimonialsServer(): Promise<TestimonialItem[]> 
   }
 
   try {
-    const res = await fetch(`${apiBase}/api/crm/public/testimonials`, {
+    const res = await fetch(new URL("api/crm/public/testimonials", apiBase), {
       next: { revalidate: 300 },
     });
     if (!res.ok) return [];
@@ -203,9 +205,10 @@ export async function getPublicBlogPostsServer(): Promise<BlogPost[]> {
   }
 
   try {
-    const res = await fetch(`${apiBase}/api/content/public?limit=100`, {
-      next: { revalidate: 300 },
-    });
+    const res = await fetch(
+      new URL("api/content/public?limit=100", apiBase),
+      { next: { revalidate: 300 } },
+    );
     if (!res.ok) {
       console.error(`[seo:blog] Public content API returned HTTP ${res.status}`);
       return [];
@@ -237,7 +240,7 @@ export async function getPublicBlogPostBySlugServer(
 
   try {
     const res = await fetch(
-      `${apiBase}/api/content/public/${encodeURIComponent(slug)}`,
+      new URL(`api/content/public/${encodeURIComponent(slug)}`, apiBase),
       { next: { revalidate: 300 } },
     );
     if (res.status === 404) return null;

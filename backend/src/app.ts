@@ -202,3 +202,4 @@ export function createApp(options?: {
 const app = createApp();
 
 export { app };
+export default app;

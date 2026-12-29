@@ -3,12 +3,18 @@ import { afterEach, describe, it } from "node:test";
 import { fetchPublishedProjectsResult } from "./projects";
 
 const originalApiUrl = process.env.NEXT_PUBLIC_API_URL;
+const originalBackendUrl = process.env.BACKEND_URL;
 
 afterEach(() => {
   if (originalApiUrl === undefined) {
     delete process.env.NEXT_PUBLIC_API_URL;
   } else {
     process.env.NEXT_PUBLIC_API_URL = originalApiUrl;
+  }
+  if (originalBackendUrl === undefined) {
+    delete process.env.BACKEND_URL;
+  } else {
+    process.env.BACKEND_URL = originalBackendUrl;
   }
 });
 
@@ -89,5 +95,25 @@ describe("fetchPublishedProjectsResult (V-P1-01)", () => {
     const result = await fetchPublishedProjectsResult(mockFetch);
     assert.equal(result.source, "error");
     assert.deepEqual(result.items, []);
+  });
+
+  it("prefers Vercel BACKEND_URL service binding over NEXT_PUBLIC_API_URL", async () => {
+    process.env.BACKEND_URL = "https://backend.internal.vercel";
+    process.env.NEXT_PUBLIC_API_URL = "https://fallback.example.com";
+    let calledUrl = "";
+    const mockFetch: typeof fetch = async (input) => {
+      calledUrl = String(input);
+      return new Response(JSON.stringify({ success: true, items: [] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+
+    const result = await fetchPublishedProjectsResult(mockFetch);
+    assert.equal(result.source, "api");
+    assert.equal(
+      calledUrl,
+      "https://backend.internal.vercel/api/crm/public/projects",
+    );
   });
 });

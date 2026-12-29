@@ -9,9 +9,11 @@ export interface ProjectsLoadResult {
 }
 
 function getApiBaseUrl(): string | null {
-  const base = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const base =
+    process.env.BACKEND_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!base) return null;
-  return base.replace(/\/+$/, "");
+  return base.replace(/\/+$/, "") + "/";
 }
 
 function isValidPublishedProject(value: unknown): value is ProjectItem {
@@ -56,7 +58,7 @@ export async function fetchPublishedProjectsResult(
   }
 
   try {
-    const res = await fetchImpl(`${apiBase}/api/crm/public/projects`, {
+    const res = await fetchImpl(new URL("api/crm/public/projects", apiBase), {
       next: { revalidate: 300 },
     });
 
