@@ -1,5 +1,5 @@
-import { Router } from "express";
-import multer from "multer";
+import { Router, type Request } from "express";
+import multer, { type FileFilterCallback } from "multer";
 import { env } from "../config/env.js";
 import {
   deleteAiLead,
@@ -49,7 +49,7 @@ import { AppError } from "../utils/appError.js";
 const documentUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.AI_MAX_UPLOAD_BYTES, files: 1 },
-  fileFilter(_req, file, cb) {
+  fileFilter(_req: Request, file: Express.Multer.File, cb: FileFilterCallback) {
     const lower = file.originalname.toLowerCase();
     if (!lower.endsWith(".pdf") && !lower.endsWith(".docx")) {
       cb(new AppError("Only .pdf and .docx documents are supported.", 400));

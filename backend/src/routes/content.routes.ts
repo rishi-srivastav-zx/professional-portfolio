@@ -1,5 +1,5 @@
-import express, { Router } from "express";
-import multer from "multer";
+import express, { Router, type Request } from "express";
+import multer, { type FileFilterCallback } from "multer";
 import {
   bulkDeleteContent,
   bulkStatusContent,
@@ -32,7 +32,7 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_UPLOAD_BYTES },
-  fileFilter(_req, file, cb) {
+  fileFilter(_req: Request, file: Express.Multer.File, cb: FileFilterCallback) {
     const lower = file.originalname.toLowerCase();
     const okExt = lower.endsWith(".csv") || lower.endsWith(".xlsx");
     if (!okExt) {
