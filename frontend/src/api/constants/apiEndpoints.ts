@@ -37,4 +37,22 @@ export const API_ENDPOINTS = {
     PUBLIC_TESTIMONIALS: "/api/crm/public/testimonials",
     NAVIGATION: "/api/crm/navigation",
   },
+  AI: {
+    STATUS: "/api/ai/status",
+    CHAT: "/api/ai/chat",
+    CONVERSATIONS: "/api/ai/conversations",
+    MESSAGES: "/api/ai/messages",
+    ADMIN: {
+      STATS: "/api/ai/admin/stats",
+      INGESTION_STATS: "/api/ai/admin/ingestion/stats",
+      SOURCES: "/api/ai/admin/sources",
+      SYNC_CMS: "/api/ai/admin/sources/sync-cms",
+      DOCUMENTS: "/api/ai/admin/documents",
+      JOBS: "/api/ai/admin/jobs",
+      CONFIG: "/api/ai/admin/config",
+      LEADS: "/api/ai/admin/leads",
+      CONVERSATIONS: "/api/ai/admin/conversations",
+      ANALYTICS: "/api/ai/admin/analytics",
+    },
+  },
 } as const;

@@ -5,5 +5,6 @@ export { ProcessingCenterView } from "./ProcessingCenterView";
 export { AiConfigurationView } from "./AiConfigurationView";
 export { AiPlaygroundView } from "./AiPlaygroundView";
 export { ConversationsManager } from "./ConversationsManager";
+export { AiLeadsView } from "./AiLeadsView";
 export { AiAnalyticsView } from "./AiAnalyticsView";
 export { IndexStatusBadge } from "./IndexStatusBadge";

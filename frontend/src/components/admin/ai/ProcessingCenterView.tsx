@@ -1,25 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
+import {
+  fetchIngestionJobs,
+  getAiErrorMessage,
+  retryIngestionJobById,
+  type BackendIngestionJob,
+  type BackendIngestionStage,
+} from "@/api/services/ai/ai.service";
 import { useCms } from "@/lib/cms";
-import { INITIAL_PROCESSING_JOBS } from "@/lib/ai/mockData";
-import type { JobStage, ProcessingJob } from "@/types/ai";
 import { formatRelativeTime } from "../AdminPrimitives";
 import "./ai-admin.css";
 
-const STAGES: JobStage[] = ["ingest", "chunk", "embed", "index"];
+const STAGES: BackendIngestionStage[] = ["INGEST", "CHUNK", "EMBED", "INDEX"];
 
-function StageBars({ job }: { job: ProcessingJob }) {
+function StageBars({ job }: { job: BackendIngestionJob }) {
   const stageIdx = STAGES.indexOf(job.stage);
   return (
     <div className="ai-stage-bars" title={`Stage: ${job.stage}`}>
       {STAGES.map((stage, i) => {
         let cls = "ai-stage-bar";
-        if (job.status === "completed") cls += " is-done";
-        else if (job.status === "failed" && i === stageIdx) cls += " is-failed";
+        if (job.status === "COMPLETED") cls += " is-done";
+        else if (job.status === "FAILED" && i === stageIdx) cls += " is-failed";
         else if (i < stageIdx) cls += " is-done";
-        else if (i === stageIdx && job.status === "running") cls += " is-active";
+        else if (i === stageIdx && job.status === "RUNNING") cls += " is-active";
         return <span key={stage} className={cls} />;
       })}
     </div>
@@ -28,44 +33,68 @@ function StageBars({ job }: { job: ProcessingJob }) {
 
 export function ProcessingCenterView() {
   const { notify } = useCms();
-  const [jobs, setJobs] = useState<ProcessingJob[]>(INITIAL_PROCESSING_JOBS);
+  const [jobs, setJobs] = useState<BackendIngestionJob[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"all" | "active" | "failed" | "completed">("all");
-  const [expandedId, setExpandedId] = useState<string | null>("J-1041");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+
+  const loadJobs = useCallback(async () => {
+    setError(null);
+    try {
+      const res = await fetchIngestionJobs({ page: 1, limit: 50 });
+      setJobs(res.data);
+    } catch (err) {
+      setError(getAiErrorMessage(err, "Unable to load ingestion jobs."));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadJobs();
+  }, [loadJobs]);
+
+  const hasActiveJobs = jobs.some((j) => j.status === "QUEUED" || j.status === "RUNNING");
+
+  // Gentle polling only while jobs are actively queued/running, cleaned up on unmount
+  useEffect(() => {
+    if (!hasActiveJobs) return;
+    const timer = window.setInterval(() => {
+      void loadJobs();
+    }, 12_000);
+    return () => window.clearInterval(timer);
+  }, [hasActiveJobs, loadJobs]);
 
   const counts = useMemo(
     () => ({
-      queued: jobs.filter((j) => j.status === "queued").length,
-      running: jobs.filter((j) => j.status === "running").length,
-      failed: jobs.filter((j) => j.status === "failed").length,
-      completed: jobs.filter((j) => j.status === "completed").length,
+      queued: jobs.filter((j) => j.status === "QUEUED").length,
+      running: jobs.filter((j) => j.status === "RUNNING").length,
+      failed: jobs.filter((j) => j.status === "FAILED").length,
+      completed: jobs.filter((j) => j.status === "COMPLETED").length,
     }),
-    [jobs]
+    [jobs],
   );
 
   const filtered = useMemo(() => {
-    if (tab === "active") return jobs.filter((j) => j.status === "queued" || j.status === "running");
-    if (tab === "failed") return jobs.filter((j) => j.status === "failed");
-    if (tab === "completed") return jobs.filter((j) => j.status === "completed");
+    if (tab === "active") return jobs.filter((j) => j.status === "QUEUED" || j.status === "RUNNING");
+    if (tab === "failed") return jobs.filter((j) => j.status === "FAILED");
+    if (tab === "completed") return jobs.filter((j) => j.status === "COMPLETED");
     return jobs;
   }, [jobs, tab]);
 
-  const retryJob = (id: string) => {
-    setJobs((prev) =>
-      prev.map((j) =>
-        j.id === id
-          ? {
-              ...j,
-              status: "completed",
-              stage: "index",
-              attempts: j.attempts + 1,
-              errorSummary: undefined,
-              duration: "5s",
-              log: `${j.log}\n[Retry] Completed pipeline cleanly.`,
-            }
-          : j
-      )
-    );
-    notify("Job retried", `${id} completed (mock).`);
+  const retryJob = async (job: BackendIngestionJob) => {
+    setRetryingId(job.id);
+    try {
+      await retryIngestionJobById(job.id);
+      notify("Job retried", `${job.sourceTitle} re-processed successfully.`);
+      await loadJobs();
+    } catch (err) {
+      notify("Retry failed", getAiErrorMessage(err, "Unable to retry job."), "error");
+    } finally {
+      setRetryingId(null);
+    }
   };
 
   return (
@@ -77,27 +106,15 @@ export function ProcessingCenterView() {
             Processing Center
           </h1>
         </div>
-        {counts.failed > 0 ? (
-          <button
-            type="button"
-            className="cms-btn cms-btn-primary cms-btn-sm"
-            onClick={() => {
-              setJobs((prev) =>
-                prev.map((j) =>
-                  j.status === "failed"
-                    ? { ...j, status: "completed", stage: "index", errorSummary: undefined }
-                    : j
-                )
-              );
-              notify("Retried all", "All failed jobs completed (mock).");
-            }}
-          >
-            <RefreshCw size={13} /> Retry All Failed ({counts.failed})
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="cms-btn cms-btn-secondary cms-btn-sm"
+          onClick={() => void loadJobs()}
+        >
+          <RefreshCw size={13} /> Refresh
+        </button>
       </div>
 
-      {/* Horizontal Transit Rail */}
       <div className="ai-transit-rail">
         {[
           { label: "01. QUEUED", val: counts.queued, color: "var(--cms-text)" },
@@ -118,113 +135,127 @@ export function ProcessingCenterView() {
         ))}
       </div>
 
-      <div className="ai-tabs">
-        {(
-          [
-            ["all", `ALL (${jobs.length})`],
-            ["active", `ACTIVE (${counts.queued + counts.running})`],
-            ["failed", `FAILED (${counts.failed})`],
-            ["completed", `COMPLETED (${counts.completed})`],
-          ] as const
-        ).map(([id, label]) => (
+      <div className="cms-row" style={{ gap: 8, flexWrap: "wrap" }}>
+        {(["all", "active", "failed", "completed"] as const).map((t) => (
           <button
-            key={id}
+            key={t}
             type="button"
-            className={`ai-tab ${tab === id ? "is-active" : ""}`}
-            onClick={() => setTab(id)}
+            className={`cms-btn cms-btn-sm ${tab === t ? "cms-btn-primary" : "cms-btn-secondary"}`}
+            onClick={() => setTab(t)}
           >
-            {label}
+            {t.toUpperCase()}
           </button>
         ))}
       </div>
 
-      {/* Chronological Expandable Timeline Feed */}
-      <div style={{ borderTop: "1px solid var(--cms-border)" }}>
-        {filtered.map((job) => {
-          const isOpen = expandedId === job.id;
-          return (
-            <div key={job.id} className="ai-job-row">
-              <div className="ai-job-head">
-                <button
-                  type="button"
-                  onClick={() => setExpandedId(isOpen ? null : job.id)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    background: "transparent",
-                    border: 0,
-                    padding: 0,
-                    cursor: "pointer",
-                    fontFamily: "ui-monospace, monospace",
-                    fontSize: 12,
-                    color: "var(--cms-text-secondary)",
-                  }}
-                >
-                  {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  {job.id}
-                </button>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13.5, color: "var(--cms-text)" }}>
-                    {job.sourceTitle}
-                  </div>
-                  <div className="ai-mono-meta" style={{ fontSize: 10 }}>
-                    {job.sourceType} // {job.triggeredBy} · {formatRelativeTime(job.createdAt)}
-                  </div>
-                </div>
-                <div className="ai-job-hide-sm">
-                  <StageBars job={job} />
-                </div>
-                <div className="ai-job-hide-sm">
-                  <span
-                    className={`cms-badge ${
-                      job.status === "completed"
-                        ? "cms-badge-success"
-                        : job.status === "failed"
-                          ? "cms-badge-danger"
-                          : "cms-badge-info"
-                    }`}
+      {error ? (
+        <div style={{ color: "var(--cms-danger)", fontSize: 13 }}>{error}</div>
+      ) : loading ? (
+        <div className="ai-mono-meta" style={{ padding: 24 }}>
+          Loading ingestion jobs…
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="ai-mono-meta" style={{ padding: 24 }}>
+          No ingestion jobs match this filter.
+        </div>
+      ) : (
+        <div className="cms-table-wrap">
+          <table className="cms-table">
+            <thead>
+              <tr>
+                <th style={{ width: 28 }} />
+                <th>Source</th>
+                <th>Type</th>
+                <th>Stage</th>
+                <th>Status</th>
+                <th>Attempts</th>
+                <th>Created</th>
+                <th style={{ textAlign: "right" }}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((job) => {
+                const expanded = expandedId === job.id;
+                const canRetry = job.status === "FAILED" && job.attempts < job.maxAttempts;
+                return (
+                  <tr
+                    key={job.id}
+                    onClick={() => setExpandedId(expanded ? null : job.id)}
+                    style={{ cursor: "pointer" }}
                   >
-                    {job.status}
-                  </span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                  {job.status === "failed" ? (
-                    <button
-                      type="button"
-                      className="cms-btn cms-btn-secondary cms-btn-sm"
-                      onClick={() => retryJob(job.id)}
+                    <td>{expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
+                    <td>
+                      <div style={{ fontWeight: 600, color: "var(--cms-text)" }}>
+                        {job.sourceTitle}
+                      </div>
+                      {job.errorSummary ? (
+                        <div style={{ fontSize: 11, color: "var(--cms-danger)" }}>
+                          {job.errorSummary}
+                        </div>
+                      ) : null}
+                      {expanded && job.log ? (
+                        <pre
+                          style={{
+                            marginTop: 8,
+                            padding: 10,
+                            borderRadius: 6,
+                            background: "var(--cms-surface-subtle)",
+                            fontSize: 11,
+                            whiteSpace: "pre-wrap",
+                          }}
+                        >
+                          {job.log}
+                        </pre>
+                      ) : null}
+                    </td>
+                    <td>
+                      <span className="cms-badge">{job.sourceType}</span>
+                    </td>
+                    <td>
+                      <StageBars job={job} />
+                    </td>
+                    <td>
+                      <span
+                        className={`cms-badge ${
+                          job.status === "COMPLETED"
+                            ? "cms-badge-success"
+                            : job.status === "FAILED"
+                              ? "cms-badge-danger"
+                              : "cms-badge-warning"
+                        }`}
+                      >
+                        {job.status}
+                      </span>
+                    </td>
+                    <td className="ai-mono-meta" style={{ fontSize: 11 }}>
+                      {job.attempts}/{job.maxAttempts}
+                    </td>
+                    <td className="ai-mono-meta" style={{ fontSize: 11 }}>
+                      {formatRelativeTime(job.createdAt)}
+                    </td>
+                    <td
+                      style={{ textAlign: "right" }}
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      Retry
-                    </button>
-                  ) : (
-                    <span className="ai-mono-meta">{job.duration}</span>
-                  )}
-                </div>
-              </div>
-              {isOpen ? (
-                <div style={{ marginTop: 12 }}>
-                  {job.errorSummary ? (
-                    <div
-                      style={{
-                        marginBottom: 8,
-                        padding: "8px 12px",
-                        background: "var(--cms-danger-soft)",
-                        color: "var(--cms-danger)",
-                        fontSize: 12.5,
-                        borderRadius: 4,
-                      }}
-                    >
-                      {job.errorSummary}
-                    </div>
-                  ) : null}
-                  <div className="ai-mono-box">{job.log}</div>
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
-      </div>
+                      {canRetry ? (
+                        <button
+                          type="button"
+                          className="cms-btn cms-btn-secondary cms-btn-sm"
+                          disabled={retryingId === job.id}
+                          onClick={() => void retryJob(job)}
+                        >
+                          <RefreshCw size={12} className={retryingId === job.id ? "ai-spin" : ""} />{" "}
+                          Retry
+                        </button>
+                      ) : null}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

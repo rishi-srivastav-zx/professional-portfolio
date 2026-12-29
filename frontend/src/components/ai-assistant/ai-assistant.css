@@ -686,3 +686,117 @@
     transition: none !important;
   }
 }
+
+/* Inline optional phone-number lead capture card */
+.pai-phone-card {
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: var(--pai-subtle);
+  border: 1px solid var(--pai-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--pai-ink);
+}
+
+.pai-phone-row {
+  display: flex;
+  gap: 6px;
+}
+
+.pai-phone-code {
+  width: 78px;
+  height: 36px;
+  border: 1px solid var(--pai-border-strong);
+  border-radius: 8px;
+  background: var(--pai-bg);
+  color: var(--pai-ink);
+  font-size: 12.5px;
+  padding: 0 6px;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.pai-phone-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: 1px solid var(--pai-border-strong);
+  border-radius: 8px;
+  background: var(--pai-bg);
+  color: var(--pai-ink);
+  font-size: 12.5px;
+  padding: 0 10px;
+  outline: none;
+}
+
+.pai-phone-code:focus,
+.pai-phone-input:focus {
+  border-color: var(--pai-blue);
+}
+
+.pai-phone-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--pai-ink-2);
+  cursor: pointer;
+}
+
+.pai-phone-consent input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.pai-phone-error {
+  font-size: 11.5px;
+  color: #b91c1c;
+}
+
+.pai-phone-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pai-phone-submit {
+  flex: 1;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pai-phone-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pai-phone-skip {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--pai-border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pai-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pai-phone-success {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--pai-blue-soft);
+  color: var(--pai-blue);
+  font-size: 12.5px;
+  font-weight: 500;
+}

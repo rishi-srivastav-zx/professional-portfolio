@@ -6,13 +6,26 @@ export function Preloader() {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    // Guaranteed failsafe: always dismiss preloader even if GSAP hasn't loaded
-    // or executes out of order on slower mobile connections.
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || document.readyState === "complete") {
+      setHidden(true);
+      return;
+    }
+
+    const onLoad = () => setHidden(true);
+    window.addEventListener("load", onLoad, { once: true });
+
+    // Short failsafe so preloader never blocks FCP/LCP on slow connections.
     const timer = window.setTimeout(() => {
       setHidden(true);
-    }, 3200);
+    }, 800);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.removeEventListener("load", onLoad);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   if (hidden) return null;

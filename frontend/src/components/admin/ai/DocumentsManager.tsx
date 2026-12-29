@@ -1,63 +1,142 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Eye, RefreshCw, Search, Trash2, UploadCloud } from "lucide-react";
+import {
+  deleteAiDocumentById,
+  fetchAiDocumentDetails,
+  fetchAiDocuments,
+  getAiErrorMessage,
+  retryIngestionJobById,
+  uploadAiDocument,
+  type BackendAiDocument,
+  type BackendDocumentStatus,
+} from "@/api/services/ai/ai.service";
 import { useCms } from "@/lib/cms";
-import { INITIAL_DOCUMENTS } from "@/lib/ai/mockData";
-import type { AiDocument, DocumentFileType } from "@/types/ai";
 import { ConfirmDialog, Drawer, formatRelativeTime } from "../AdminPrimitives";
 import "./ai-admin.css";
 
-const STATUS_BADGE: Record<AiDocument["status"], string> = {
-  uploaded: "cms-badge-info",
-  processing: "cms-badge-warning",
-  indexed: "cms-badge-success",
-  failed: "cms-badge-danger",
+const STATUS_BADGE: Record<BackendDocumentStatus, string> = {
+  UPLOADED: "cms-badge-info",
+  PROCESSING: "cms-badge-warning",
+  INDEXED: "cms-badge-success",
+  FAILED: "cms-badge-danger",
 };
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export function DocumentsManager() {
   const { notify } = useCms();
-  const [docs, setDocs] = useState<AiDocument[]>(INITIAL_DOCUMENTS);
+  const [docs, setDocs] = useState<BackendAiDocument[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<DocumentFileType | "All">("All");
+  const [statusFilter, setStatusFilter] = useState<BackendDocumentStatus | "ALL">("ALL");
   const [dragOver, setDragOver] = useState(false);
-  const [previewDoc, setPreviewDoc] = useState<AiDocument | null>(null);
-  const [previewTab, setPreviewTab] = useState<"text" | "chunks">("text");
-  const [deleteTarget, setDeleteTarget] = useState<AiDocument | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return docs.filter((d) => {
-      const matchQ = !q || d.fileName.toLowerCase().includes(q) || d.category.toLowerCase().includes(q);
-      const matchT = typeFilter === "All" || d.fileType === typeFilter;
-      return matchQ && matchT;
-    });
-  }, [docs, search, typeFilter]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const handleFiles = (fileList: FileList | null) => {
+  const [previewDoc, setPreviewDoc] = useState<BackendAiDocument | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<BackendAiDocument | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+
+  const loadDocs = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchAiDocuments({
+        page: 1,
+        limit: 50,
+        ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
+        ...(search.trim() ? { search: search.trim() } : {}),
+      });
+      setDocs(res.data);
+    } catch (err) {
+      setError(getAiErrorMessage(err, "Failed to load uploaded documents."));
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, search]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => void loadDocs(), 180);
+    return () => window.clearTimeout(t);
+  }, [loadDocs]);
+
+  const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const added: AiDocument[] = Array.from(fileList).map((file, idx) => {
-      const ext = file.name.split(".").pop()?.toUpperCase() || "TXT";
-      const fileType: DocumentFileType =
-        ext === "PDF" || ext === "DOCX" || ext === "MD" ? ext : "TXT";
-      return {
-        id: `doc-${Date.now()}-${idx}`,
-        fileName: file.name,
-        fileType,
-        size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
-        category: "General",
-        status: "processing",
-        pages: 1,
-        chunks: 0,
-        tokens: 0,
-        checksum: "sha256:mock…demo",
-        uploadedAt: new Date().toISOString(),
-        extractedText: "Mock preview: extraction runs in Phase 03 backend.",
-        chunkPreviews: [],
-      };
-    });
-    setDocs((prev) => [...added, ...prev]);
-    notify("Proof queued", `${added.length} document(s) added.`);
+    const file = fileList[0];
+    setUploading(true);
+    setUploadProgress(0);
+    setUploadError(null);
+
+    try {
+      const res = await uploadAiDocument({
+        file,
+        category: "Custom",
+        onProgress: (pct) => setUploadProgress(pct),
+      });
+      notify("Document indexed", `${file.name} (${res.data.chunksCreated} chunks).`);
+      await loadDocs();
+    } catch (err) {
+      const msg = getAiErrorMessage(err, "Document upload failed.");
+      setUploadError(msg);
+      notify("Upload failed", msg, "error");
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const openPreview = async (doc: BackendAiDocument) => {
+    setPreviewDoc(doc);
+    setPreviewLoading(true);
+    try {
+      const full = await fetchAiDocumentDetails(doc.id);
+      setPreviewDoc(full);
+    } catch (err) {
+      notify("Load failed", getAiErrorMessage(err, "Unable to fetch document details."), "error");
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const handleRetry = async (doc: BackendAiDocument) => {
+    setRetryingId(doc.id);
+    try {
+      const full = await fetchAiDocumentDetails(doc.id);
+      const latestFailed = full.jobs?.find((j) => j.status === "FAILED");
+      if (!latestFailed) {
+        notify("Nothing to retry", "No failed ingestion job found for this document.");
+        return;
+      }
+      await retryIngestionJobById(latestFailed.id);
+      notify("Retry complete", `${doc.fileName} re-indexed.`);
+      await loadDocs();
+    } catch (err) {
+      notify("Retry failed", getAiErrorMessage(err, "Unable to retry ingestion."), "error");
+    } finally {
+      setRetryingId(null);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await deleteAiDocumentById(deleteTarget.id);
+      notify("Document deleted", `"${deleteTarget.fileName}" and its chunks were removed.`);
+      setDeleteTarget(null);
+      await loadDocs();
+    } catch (err) {
+      notify("Delete failed", getAiErrorMessage(err, "Unable to delete document."), "error");
+    }
   };
 
   return (
@@ -73,7 +152,6 @@ export function DocumentsManager() {
         </div>
       </div>
 
-      {/* Subtle Editorial Dropzone */}
       <label
         className={`ai-dropzone ${dragOver ? "is-drag" : ""}`}
         onDragOver={(e) => {
@@ -84,167 +162,198 @@ export function DocumentsManager() {
         onDrop={(e) => {
           e.preventDefault();
           setDragOver(false);
-          handleFiles(e.dataTransfer.files);
+          void handleFiles(e.dataTransfer.files);
         }}
       >
         <div className="cms-row" style={{ gap: 12 }}>
           <UploadCloud size={18} style={{ color: "var(--cms-info)" }} />
           <div>
             <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--cms-text)" }}>
-              Drop proof sheets here or click to upload
+              {uploading
+                ? `Uploading & indexing… ${uploadProgress}%`
+                : "Drop PDF or DOCX here or click to upload"}
             </div>
             <div className="ai-mono-meta" style={{ fontSize: 10 }}>
-              PDF · DOCX · TXT · MARKDOWN // MAX 15MB
+              PDF · DOCX // MAX 10MB (VALIDATED SERVER-SIDE)
             </div>
           </div>
         </div>
-        <span className="cms-btn cms-btn-secondary cms-btn-sm">Browse Files</span>
+        <span className="cms-btn cms-btn-secondary cms-btn-sm">
+          {uploading ? `${uploadProgress}%` : "Browse File"}
+        </span>
         <input
           type="file"
-          accept=".pdf,.docx,.txt,.md"
-          multiple
+          accept=".pdf,.docx"
+          disabled={uploading}
           style={{ display: "none" }}
           onChange={(e) => {
-            handleFiles(e.target.files);
+            void handleFiles(e.target.files);
             e.target.value = "";
           }}
         />
       </label>
+
+      {uploadError ? (
+        <div
+          role="alert"
+          style={{
+            padding: "10px 14px",
+            borderRadius: 10,
+            border: "1px solid rgba(220,38,38,0.25)",
+            background: "rgba(220,38,38,0.06)",
+            color: "var(--cms-danger)",
+            fontSize: 13,
+          }}
+        >
+          {uploadError}
+        </div>
+      ) : null}
 
       <div className="ai-toolbar">
         <div className="ai-toolbar-search">
           <Search size={14} />
           <input
             className="ai-underline-input"
-            placeholder="Search dossier..."
+            placeholder="Search uploaded documents..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="cms-row" style={{ gap: 4 }}>
-          {(["All", "PDF", "DOCX", "MD", "TXT"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={`ai-tab ${typeFilter === t ? "is-active" : ""}`}
-              style={{ padding: "6px 10px" }}
-              onClick={() => setTypeFilter(t)}
-            >
-              {t}
-            </button>
-          ))}
+        <select
+          className="ai-underline-input"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as BackendDocumentStatus | "ALL")}
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="INDEXED">Indexed</option>
+          <option value="PROCESSING">Processing</option>
+          <option value="FAILED">Failed</option>
+        </select>
+      </div>
+
+      {error ? (
+        <div style={{ color: "var(--cms-danger)", fontSize: 13 }}>{error}</div>
+      ) : loading ? (
+        <div className="ai-mono-meta" style={{ padding: 24 }}>
+          Loading documents…
         </div>
-      </div>
-
-      {/* Contact Sheet / Proof Grid */}
-      <div className="ai-proof-grid">
-        {filtered.map((doc, idx) => (
-          <article key={doc.id} className="ai-proof-sheet">
-            <div className="cms-row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-              <span className="ai-mono-meta">
-                {String(idx + 1).padStart(2, "0")} // {doc.fileType}
-              </span>
-              <span className={`cms-badge ${STATUS_BADGE[doc.status]}`}>{doc.status}</span>
-            </div>
-
-            <h3 style={{ fontSize: 14.5, fontWeight: 650, lineHeight: 1.3, color: "var(--cms-text)", wordBreak: "break-word" }}>
-              {doc.fileName}
-            </h3>
-
-            <div className="ai-proof-excerpt">
-              {doc.extractedText || doc.errorMessage || "Pending extraction..."}
-            </div>
-
-            <div
-              className="cms-row"
-              style={{
-                justifyContent: "space-between",
-                paddingTop: 10,
-                borderTop: "1px solid var(--cms-border)",
-              }}
-            >
-              <span className="ai-mono-meta" style={{ fontSize: 10 }}>
-                {doc.size} · {doc.chunks} CHUNKS
-              </span>
-              <div className="cms-row" style={{ gap: 2 }}>
-                <button
-                  type="button"
-                  className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                  title="Preview proof"
-                  onClick={() => {
-                    setPreviewDoc(doc);
-                    setPreviewTab("text");
-                  }}
-                >
-                  <Eye size={14} />
-                </button>
-                <button
-                  type="button"
-                  className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                  title="Re-process"
-                  onClick={() => {
-                    setDocs((prev) =>
-                      prev.map((d) =>
-                        d.id === doc.id ? { ...d, status: "indexed", errorMessage: undefined } : d
-                      )
-                    );
-                    notify("Re-processed", doc.fileName);
-                  }}
-                >
-                  <RefreshCw size={14} />
-                </button>
-                <button
-                  type="button"
-                  className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                  title="Delete"
-                  style={{ color: "var(--cms-danger)" }}
-                  onClick={() => setDeleteTarget(doc)}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
+      ) : docs.length === 0 ? (
+        <div className="ai-mono-meta" style={{ padding: 24 }}>
+          No documents uploaded yet. Upload a PDF or DOCX above to index it into pgvector.
+        </div>
+      ) : (
+        <div className="cms-table-wrap">
+          <table className="cms-table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Status</th>
+                <th>Chunks</th>
+                <th>Uploaded</th>
+                <th style={{ textAlign: "right" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {docs.map((doc) => (
+                <tr key={doc.id}>
+                  <td>
+                    <div style={{ fontWeight: 600, color: "var(--cms-text)" }}>{doc.fileName}</div>
+                    {doc.errorMessage ? (
+                      <div style={{ fontSize: 11, color: "var(--cms-danger)" }}>{doc.errorMessage}</div>
+                    ) : null}
+                  </td>
+                  <td>
+                    <span className="cms-badge">{doc.fileType}</span>
+                  </td>
+                  <td className="ai-mono-meta" style={{ fontSize: 11 }}>
+                    {formatBytes(doc.sizeBytes)}
+                  </td>
+                  <td>
+                    <span className={`cms-badge ${STATUS_BADGE[doc.status]}`}>{doc.status}</span>
+                  </td>
+                  <td className="ai-mono-meta" style={{ fontSize: 11 }}>
+                    {doc.chunksCount}
+                  </td>
+                  <td className="ai-mono-meta" style={{ fontSize: 11 }}>
+                    {formatRelativeTime(doc.createdAt)}
+                  </td>
+                  <td style={{ textAlign: "right" }}>
+                    <div className="cms-row" style={{ gap: 4, justifyContent: "flex-end" }}>
+                      <button
+                        type="button"
+                        className="cms-btn cms-btn-ghost cms-btn-icon"
+                        title="Preview chunks"
+                        onClick={() => openPreview(doc)}
+                      >
+                        <Eye size={14} />
+                      </button>
+                      {doc.status === "FAILED" ? (
+                        <button
+                          type="button"
+                          className="cms-btn cms-btn-ghost cms-btn-icon"
+                          title="Retry ingestion"
+                          disabled={retryingId === doc.id}
+                          onClick={() => handleRetry(doc)}
+                        >
+                          <RefreshCw size={14} className={retryingId === doc.id ? "ai-spin" : ""} />
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="cms-btn cms-btn-ghost cms-btn-icon"
+                        title="Delete document"
+                        onClick={() => setDeleteTarget(doc)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <Drawer
         open={Boolean(previewDoc)}
-        wide
-        title={previewDoc?.fileName ?? "Proof Preview"}
-        subtitle={
-          previewDoc
-            ? `${previewDoc.fileType} · ${previewDoc.size} · ${formatRelativeTime(previewDoc.uploadedAt)}`
-            : undefined
-        }
         onClose={() => setPreviewDoc(null)}
+        title={previewDoc?.fileName ?? "Document Details"}
       >
         {previewDoc ? (
           <div className="cms-stack" style={{ gap: 16 }}>
-            <div className="ai-tabs">
-              <button
-                type="button"
-                className={`ai-tab ${previewTab === "text" ? "is-active" : ""}`}
-                onClick={() => setPreviewTab("text")}
-              >
-                Extracted Text
-              </button>
-              <button
-                type="button"
-                className={`ai-tab ${previewTab === "chunks" ? "is-active" : ""}`}
-                onClick={() => setPreviewTab("chunks")}
-              >
-                Chunks ({previewDoc.chunkPreviews.length})
-              </button>
+            <div className="cms-row" style={{ gap: 8, flexWrap: "wrap" }}>
+              <span className="cms-badge">{previewDoc.fileType}</span>
+              <span className={`cms-badge ${STATUS_BADGE[previewDoc.status]}`}>
+                {previewDoc.status}
+              </span>
+              <span className="ai-mono-meta" style={{ fontSize: 10 }}>
+                {previewDoc.pages} PAGES · {previewDoc.tokens} TOKENS
+              </span>
             </div>
-            {previewTab === "text" ? (
-              <div className="ai-mono-box">{previewDoc.extractedText || "No text extracted."}</div>
+            {previewLoading ? (
+              <div className="ai-mono-meta">Loading chunks…</div>
+            ) : (previewDoc.chunks?.length ?? 0) === 0 ? (
+              <div className="ai-mono-meta">No chunks stored for this document.</div>
             ) : (
-              <div className="cms-stack" style={{ gap: 10 }}>
-                {previewDoc.chunkPreviews.map((c, idx) => (
-                  <div key={c.id} className="ai-chunk-item">
-                    <span className="ai-mono-meta">CHUNK {idx + 1} · {c.tokens} TOK</span>
-                    <p style={{ fontSize: 13 }}>{c.text}</p>
+              <div className="cms-stack" style={{ gap: 8 }}>
+                {previewDoc.chunks?.map((chunk) => (
+                  <div
+                    key={chunk.id}
+                    style={{
+                      padding: 10,
+                      borderRadius: 8,
+                      border: "1px solid var(--cms-border)",
+                      fontSize: 12,
+                    }}
+                  >
+                    <div className="ai-mono-meta" style={{ fontSize: 10, marginBottom: 4 }}>
+                      CHUNK #{chunk.chunkIndex + 1} · {chunk.tokenCount} TOKENS ·{" "}
+                      {chunk.embeddingDimensions}D
+                    </div>
+                    <div style={{ whiteSpace: "pre-wrap" }}>{chunk.content}</div>
                   </div>
                 ))}
               </div>
@@ -255,16 +364,11 @@ export function DocumentsManager() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete Proof Sheet"
-        description={`Delete "${deleteTarget?.fileName}" and its chunks?`}
+        title="Delete document?"
+        description={`Deletes "${deleteTarget?.fileName ?? ""}" and removes all stored vector chunks.`}
+        confirmLabel="Delete Document"
+        onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
-        onConfirm={() => {
-          if (deleteTarget) {
-            setDocs((prev) => prev.filter((d) => d.id !== deleteTarget.id));
-            notify("Removed", deleteTarget.fileName);
-          }
-          setDeleteTarget(null);
-        }}
       />
     </div>
   );

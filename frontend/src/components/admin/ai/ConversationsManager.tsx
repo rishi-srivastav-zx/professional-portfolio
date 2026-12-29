@@ -1,153 +1,170 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowRight, Search, ThumbsDown, ThumbsUp } from "lucide-react";
-import { useCms } from "@/lib/cms";
-import { INITIAL_CONVERSATIONS } from "@/lib/ai/mockData";
-import type { DetectedLanguage } from "@/types/ai";
-import { formatRelativeTime } from "../AdminPrimitives";
+import { useCallback, useEffect, useState } from "react";
+import { MessagesSquare, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
+import {
+  fetchAdminConversations,
+  getAiErrorMessage,
+  type BackendAdminConversation,
+} from "@/api/services/ai/ai.service";
+import { EmptyState, formatRelativeTime } from "../AdminPrimitives";
 import "./ai-admin.css";
 
 export function ConversationsManager() {
-  const { setActiveSection, notify } = useCms();
-  const [search, setSearch] = useState("");
-  const [langFilter, setLangFilter] = useState<DetectedLanguage | "All">("All");
-  const [statusFilter, setStatusFilter] = useState<"all" | "answered" | "unanswered">("all");
-  const [selectedId, setSelectedId] = useState<string>(INITIAL_CONVERSATIONS[0]?.id ?? "");
+  const [threads, setThreads] = useState<BackendAdminConversation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"ALL" | "ANSWERED" | "UNANSWERED">("ALL");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return INITIAL_CONVERSATIONS.filter((c) => {
-      const matchQ = !q || c.firstQuestion.toLowerCase().includes(q);
-      const matchL = langFilter === "All" || c.language === langFilter;
-      const matchS = statusFilter === "all" || c.status === statusFilter;
-      return matchQ && matchL && matchS;
-    });
-  }, [search, langFilter, statusFilter]);
+  const loadThreads = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchAdminConversations({
+        page: 1,
+        limit: 50,
+        ...(filter !== "ALL" ? { status: filter } : {}),
+      });
+      setThreads(res.data);
+      setSelectedId((prev) =>
+        prev && res.data.some((t) => t.id === prev) ? prev : (res.data[0]?.id ?? null),
+      );
+    } catch (err) {
+      setError(getAiErrorMessage(err, "Unable to load conversations."));
+    } finally {
+      setLoading(false);
+    }
+  }, [filter]);
 
-  const active = filtered.find((c) => c.id === selectedId) ?? filtered[0] ?? null;
+  useEffect(() => {
+    void loadThreads();
+  }, [loadThreads]);
+
+  const selected = threads.find((t) => t.id === selectedId) ?? null;
 
   return (
     <div className="ai-chapter">
       <div className="ai-chapter-top">
         <div className="cms-stack" style={{ gap: 10 }}>
           <span className="ai-crop-tag">
-            CH. 07 / CORRESPONDENCE · [ {String(filtered.length).padStart(2, "0")} THREADS ]
+            CH. 07 / TRANSCRIPT LOG · [ {String(threads.length).padStart(2, "0")} ]
           </span>
           <h1 className="cms-page-title" style={{ fontSize: "clamp(1.6rem, 2.5vw, 2.1rem)" }}>
             Conversations
           </h1>
         </div>
+        <button
+          type="button"
+          className="cms-btn cms-btn-secondary cms-btn-sm"
+          onClick={() => void loadThreads()}
+        >
+          <RefreshCw size={13} /> Refresh
+        </button>
       </div>
 
-      <div className="ai-toolbar" style={{ borderBottom: 0, paddingBottom: 0 }}>
-        <div className="ai-toolbar-search">
-          <Search size={14} />
-          <input
-            className="ai-underline-input"
-            placeholder="Search visitor questions..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      <div className="cms-row" style={{ gap: 8 }}>
+        {(["ALL", "ANSWERED", "UNANSWERED"] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={`cms-btn cms-btn-sm ${filter === tab ? "cms-btn-primary" : "cms-btn-secondary"}`}
+            onClick={() => setFilter(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {error ? (
+        <div style={{ color: "var(--cms-danger)", fontSize: 13 }}>{error}</div>
+      ) : loading ? (
+        <div className="ai-mono-meta" style={{ padding: 24 }}>
+          Loading conversations…
         </div>
-        <select
-          className="ai-ruled-select"
-          style={{ width: 140 }}
-          value={langFilter}
-          onChange={(e) => setLangFilter(e.target.value as DetectedLanguage | "All")}
-        >
-          <option value="All">All Languages</option>
-          <option value="English">English</option>
-          <option value="Hindi">Hindi</option>
-          <option value="Hinglish">Hinglish</option>
-        </select>
-        <select
-          className="ai-ruled-select"
-          style={{ width: 140 }}
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as "all" | "answered" | "unanswered")}
-        >
-          <option value="all">All Status</option>
-          <option value="answered">Answered</option>
-          <option value="unanswered">Unanswered</option>
-        </select>
-      </div>
-
-      <div className="ai-conv-grid">
-        <div className="ai-conv-list">
-          {filtered.map((conv, idx) => (
-            <button
-              key={conv.id}
-              type="button"
-              className={`ai-conv-row ${active?.id === conv.id ? "is-active" : ""}`}
-              onClick={() => setSelectedId(conv.id)}
-            >
-              <div className="cms-row" style={{ justifyContent: "space-between", fontSize: 10 }}>
-                <span className="ai-mono-meta">
-                  {String(idx + 1).padStart(2, "0")} // {conv.language}
-                </span>
-                <span className="ai-mono-meta">{formatRelativeTime(conv.createdAt)}</span>
-              </div>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--cms-text)", lineHeight: 1.35 }}>
-                {conv.firstQuestion}
-              </div>
-              <div className="cms-row" style={{ gap: 8 }}>
-                {conv.status === "unanswered" ? (
-                  <span style={{ fontSize: 10.5, fontWeight: 700, color: "var(--cms-brand)", letterSpacing: "0.06em" }}>
-                    ● KNOWLEDGE GAP
+      ) : threads.length === 0 ? (
+        <EmptyState
+          icon={<MessagesSquare size={20} />}
+          title="No conversations yet"
+          description="Real visitor chats from your portfolio AI widget will appear here automatically."
+        />
+      ) : (
+        <div className="cms-grid cms-grid-2" style={{ gap: 20, alignItems: "start" }}>
+          <div className="cms-stack" style={{ gap: 8 }}>
+            {threads.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedId(t.id)}
+                style={{
+                  textAlign: "left",
+                  padding: 12,
+                  borderRadius: 10,
+                  border: `1px solid ${t.id === selectedId ? "var(--cms-info)" : "var(--cms-border)"}`,
+                  background: t.id === selectedId ? "var(--cms-surface-subtle)" : "var(--cms-surface)",
+                  cursor: "pointer",
+                }}
+              >
+                <div className="cms-row" style={{ justifyContent: "space-between", gap: 8 }}>
+                  <span style={{ fontWeight: 600, fontSize: 13, color: "var(--cms-text)" }}>
+                    {t.visitorName || "Anonymous Visitor"}
                   </span>
-                ) : null}
-                {conv.feedback === "up" ? (
-                  <ThumbsUp size={12} style={{ color: "var(--cms-success)" }} />
-                ) : conv.feedback === "down" ? (
-                  <ThumbsDown size={12} style={{ color: "var(--cms-danger)" }} />
-                ) : null}
-              </div>
-            </button>
-          ))}
-        </div>
+                  <span className="ai-mono-meta" style={{ fontSize: 10 }}>
+                    {formatRelativeTime(t.updatedAt)}
+                  </span>
+                </div>
+                <div style={{ fontSize: 12.5, color: "var(--cms-text-muted)", marginTop: 4 }}>
+                  {t.firstQuestion}
+                </div>
+                <div className="cms-row" style={{ gap: 6, marginTop: 6 }}>
+                  <span className="cms-badge">{t.status}</span>
+                  <span className="ai-mono-meta" style={{ fontSize: 10 }}>
+                    {t.messageCount} msgs
+                  </span>
+                  {t.feedback === "up" ? <ThumbsUp size={11} /> : null}
+                  {t.feedback === "down" ? <ThumbsDown size={11} /> : null}
+                </div>
+              </button>
+            ))}
+          </div>
 
-        {/* Right Editorial Transcript Pane */}
-        <div style={{ padding: "20px 0 20px 24px" }} className="cms-stack">
-          {!active ? (
-            <p className="ai-mono-meta">No threads match your filters.</p>
-          ) : (
-            <div className="cms-stack" style={{ gap: 20 }}>
-              <div className="cms-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 10, paddingBottom: 12, borderBottom: "1px solid var(--cms-border)" }}>
-                <span className="ai-mono-meta">
-                  LANG: {active.language.toUpperCase()} · {active.messageCount} MSGS ·{" "}
-                  {formatRelativeTime(active.createdAt)}
-                </span>
-                {active.status === "unanswered" ? (
-                  <button
-                    type="button"
-                    className="cms-btn cms-btn-secondary cms-btn-sm"
-                    onClick={() => {
-                      setActiveSection("ai-knowledge");
-                      notify("Close knowledge gap", "Add an entry to answer this topic.");
+          <div
+            style={{
+              padding: 16,
+              borderRadius: 12,
+              border: "1px solid var(--cms-border)",
+              background: "var(--cms-surface)",
+            }}
+          >
+            {!selected ? (
+              <div className="ai-mono-meta">Select a conversation to inspect messages.</div>
+            ) : (
+              <div className="cms-stack" style={{ gap: 12 }}>
+                <div className="ai-mono-meta">
+                  THREAD // {selected.visitorName || "ANONYMOUS"} · {selected.language}
+                </div>
+                {selected.messages.map((m) => (
+                  <div
+                    key={m.id}
+                    style={{
+                      padding: 10,
+                      borderRadius: 8,
+                      background: m.role === "USER" ? "var(--cms-surface-subtle)" : "transparent",
+                      border: "1px solid var(--cms-border)",
                     }}
                   >
-                    Add to Knowledge Index <ArrowRight size={13} />
-                  </button>
-                ) : null}
-              </div>
-
-              <div className="cms-stack" style={{ gap: 16 }}>
-                {active.messages.map((msg) => (
-                  <div key={msg.id} className={`ai-msg is-${msg.role}`}>
-                    <div className="ai-msg-bubble">{msg.content}</div>
-                    {msg.feedbackNote ? (
-                      <div style={{ fontSize: 12.5, fontStyle: "italic", color: "var(--cms-danger)", paddingLeft: 14 }}>
-                        “{msg.feedbackNote}”
-                      </div>
-                    ) : null}
+                    <div className="ai-mono-meta" style={{ fontSize: 10, marginBottom: 4 }}>
+                      {m.role} · {formatRelativeTime(m.createdAt)}
+                      {m.latencyMs ? ` · ${m.latencyMs}ms` : ""}
+                    </div>
+                    <div style={{ fontSize: 13, whiteSpace: "pre-wrap" }}>{m.content}</div>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

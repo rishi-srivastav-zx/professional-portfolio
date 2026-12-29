@@ -23,6 +23,7 @@ import {
   Radio,
   SlidersHorizontal,
   Sparkles,
+  UserCheck,
   Workflow,
 } from "lucide-react";
 import { useCms } from "@/lib/cms";
@@ -75,6 +76,7 @@ export const ADMIN_NAV_GROUPS: NavGroupDef[] = [
       { id: "ai-processing", label: "Processing Center", icon: Workflow },
       { id: "ai-playground", label: "AI Playground", icon: MessageSquareCode },
       { id: "ai-conversations", label: "Conversations", icon: MessagesSquare },
+      { id: "ai-leads", label: "AI Leads", icon: UserCheck },
       { id: "ai-analytics", label: "Analytics & Feedback", icon: BarChart3 },
       { id: "ai-settings", label: "AI Configuration", icon: SlidersHorizontal },
     ],
@@ -116,6 +118,7 @@ export const SECTION_LABELS: Record<AdminSectionId, string> = {
   "ai-processing": "Processing Center",
   "ai-playground": "AI Playground",
   "ai-conversations": "Conversations",
+  "ai-leads": "AI Leads",
   "ai-analytics": "Analytics & Feedback",
   "ai-settings": "AI Configuration",
 };
@@ -248,9 +251,9 @@ export function AdminSidebar({
           ) : (
             <div style={{ padding: "6px 8px", borderRadius: 8, background: "var(--cms-surface-subtle)", border: "1px solid var(--cms-border)", fontSize: 11.5, color: "var(--cms-text-muted)" }}>
               <div style={{ fontWeight: 600, color: "var(--cms-text)", marginBottom: 2 }}>
-                Frontend Demo Mode
+                Live Database Mode
               </div>
-              State resets on full page refresh.
+              Synced with PostgreSQL backend.
             </div>
           )}
         </div>

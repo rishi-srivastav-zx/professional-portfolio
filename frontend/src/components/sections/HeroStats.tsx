@@ -58,7 +58,10 @@ export function HeroStats() {
             >
               <img
                 src={avatar.src}
-                alt="Team Avatar"
+                alt=""
+                aria-hidden="true"
+                width={36}
+                height={36}
                 className="w-100 h-100 object-fit-cover"
               />
             </div>

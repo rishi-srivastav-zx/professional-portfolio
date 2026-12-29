@@ -119,6 +119,35 @@ const envSchema = z
         (val) => !val || val.startsWith("https://") || val.startsWith("http://"),
         "IMAGEKIT_URL_ENDPOINT must be a valid http(s) URL",
       ),
+    // Optional AI / RAG configuration (server boots cleanly even when unconfigured)
+    GEMINI_API_KEY: z.string().trim().optional(),
+    OPENAI_API_KEY: z.string().trim().optional(),
+    ANTHROPIC_API_KEY: z.string().trim().optional(),
+    AI_EMBEDDING_DIMENSIONS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .refine(
+        (val) => val === 768 || val === 1536 || val === 3072,
+        "AI_EMBEDDING_DIMENSIONS must be 768, 1536, or 3072",
+      )
+      .default(768),
+    AI_CHAT_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(5 * 60 * 1000),
+    AI_CHAT_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(15),
+    AI_MAX_UPLOAD_BYTES: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(10 * 1024 * 1024),
+    AI_DAILY_TOKEN_LIMIT: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(250_000),
   })
   .superRefine((data, ctx) => {
     const resolvedCookieSecure =

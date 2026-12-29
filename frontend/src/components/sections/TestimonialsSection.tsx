@@ -5,29 +5,40 @@ import { crmService } from "@/api/services/crm/crm.service";
 import type { TestimonialItem } from "@/types/cms";
 import { TestimonialSlide } from "./TestimonialSlide";
 
-export function TestimonialsSection() {
-  const [items, setItems] = useState<TestimonialItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export function TestimonialsSection({
+  initialTestimonials = [],
+  skipInitialFetch = false,
+}: {
+  initialTestimonials?: TestimonialItem[];
+  skipInitialFetch?: boolean;
+}) {
+  const [items, setItems] = useState<TestimonialItem[]>(initialTestimonials);
+  const [loading, setLoading] = useState(
+    !skipInitialFetch && initialTestimonials.length === 0,
+  );
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    crmService
+  const loadTestimonials = (showLoader = false) => {
+    if (showLoader) setLoading(true);
+    setError(null);
+    return crmService
       .getPublicTestimonials()
       .then((rows) => {
-        if (!active) return;
         setItems(rows);
       })
       .catch(() => {
-        if (!active) return;
-        setItems([]);
+        if (initialTestimonials.length === 0) {
+          setError("Unable to load testimonials right now.");
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
+  };
 
-    return () => {
-      active = false;
-    };
+  useEffect(() => {
+    if (skipInitialFetch) return;
+    void loadTestimonials(initialTestimonials.length === 0);
   }, []);
 
   return (
@@ -50,6 +61,17 @@ export function TestimonialsSection() {
                   {loading ? (
                     <div className="w-100 text-center py-5 text-heading">
                       Loading testimonials...
+                    </div>
+                  ) : error ? (
+                    <div className="w-100 text-center py-5 text-heading">
+                      <p className="mb-2">{error}</p>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-dark"
+                        onClick={() => void loadTestimonials()}
+                      >
+                        Retry
+                      </button>
                     </div>
                   ) : items.length === 0 ? (
                     <div className="w-100 text-center py-5 text-heading">

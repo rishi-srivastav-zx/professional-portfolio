@@ -1,0 +1,22 @@
+# Rishi Srivastav — Software Engineer & Full Stack Developer
+
+> Personal portfolio, engineering services, project showcase, and technical blog of Rishi Srivastav, a Full Stack Developer based in Dehradun, Uttarakhand, India.
+
+## About
+- Name: Rishi Srivastav
+- Role: Software Engineer & Full Stack Developer
+- Current Company: Adxventure India (Dehradun, Uttarakhand, India)
+- Education: Hemvati Nandan Bahuguna Garhwal University (HNBGU), DAV College
+- Core Stack: React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Node.js, Express.js, MongoDB, PostgreSQL, MySQL, Git, Docker, Postman
+- Focus Areas: Full-stack web applications, REST API development, admin dashboards, RBAC authentication, activity logs, CRUD platforms, technical SEO, and performance optimization.
+
+## Primary Pages
+- [Home](https://rishisrivastav3d.vercel.app/): Overview, about, services, featured projects, experience, and contact.
+- [Services](https://rishisrivastav3d.vercel.app/services): Detailed breakdown of web development, full-stack, frontend, backend/API, admin dashboard/CMS, redesign, SEO, and maintenance services.
+- [Projects](https://rishisrivastav3d.vercel.app/projects): Portfolio projects with architecture notes, technologies, and case study details.
+- [Blog](https://rishisrivastav3d.vercel.app/blog): Technical essays and engineering notes on Next.js, Node.js, REST APIs, dashboards, JavaScript, and AI workflows.
+
+## Contact
+- Email: rishisrivastav4343@gmail.com
+- LinkedIn: https://www.linkedin.com/in/rishi-srivastav-13a017293
+- Location: Dehradun, Uttarakhand, India

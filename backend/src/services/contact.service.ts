@@ -12,15 +12,30 @@ export async function createContactMessage(input: CreateContactMessageInput) {
   });
 }
 
-export async function listContactMessages() {
-  const [items, unreadCount] = await Promise.all([
+export async function listContactMessages(options?: { page?: number; limit?: number }) {
+  const page = Math.max(1, options?.page ?? 1);
+  const limit = Math.min(100, Math.max(1, options?.limit ?? 50));
+  const skip = (page - 1) * limit;
+
+  const [items, total, unreadCount] = await Promise.all([
     prisma.contactMessage.findMany({
       orderBy: { createdAt: "desc" },
-      take: 100,
+      skip,
+      take: limit,
     }),
+    prisma.contactMessage.count(),
     prisma.contactMessage.count({ where: { isRead: false } }),
   ]);
-  return { items, unreadCount };
+  return {
+    items,
+    unreadCount,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
 }
 
 export async function markContactMessageRead(id: string) {

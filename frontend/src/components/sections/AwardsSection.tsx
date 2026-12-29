@@ -5,32 +5,43 @@ import { crmService } from "@/api/services/crm/crm.service";
 import type { ExperienceItem } from "@/types/cms";
 import { AwardRow } from "./AwardRow";
 
-export function AwardsSection() {
-  const [items, setItems] = useState<ExperienceItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export function AwardsSection({
+  initialExperiences = [],
+  skipInitialFetch = false,
+}: {
+  initialExperiences?: ExperienceItem[];
+  skipInitialFetch?: boolean;
+}) {
+  const [items, setItems] = useState<ExperienceItem[]>(initialExperiences);
+  const [loading, setLoading] = useState(
+    !skipInitialFetch && initialExperiences.length === 0,
+  );
+  const [error, setError] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    crmService
+  const loadExperiences = (showLoader = false) => {
+    if (showLoader) setLoading(true);
+    setError(null);
+    return crmService
       .getPublicExperiences()
       .then((rows) => {
-        if (!active) return;
         setItems(rows);
       })
       .catch(() => {
-        if (!active) return;
-        setItems([]);
+        if (initialExperiences.length === 0) {
+          setError("Unable to load experience right now.");
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
+  };
 
-    return () => {
-      active = false;
-    };
+  useEffect(() => {
+    if (skipInitialFetch) return;
+    void loadExperiences(initialExperiences.length === 0);
   }, []);
 
   // Mobile-only horizontal auto-sliding carousel (desktop >= 768px untouched)
@@ -134,6 +145,17 @@ export function AwardsSection() {
               {loading ? (
                 <div className="text-center py-5 text-white">
                   Loading experience...
+                </div>
+              ) : error ? (
+                <div className="text-center py-5 text-white">
+                  <p className="mb-2">{error}</p>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-light"
+                    onClick={() => void loadExperiences()}
+                  >
+                    Retry
+                  </button>
                 </div>
               ) : items.length === 0 ? (
                 <div className="text-center py-5 text-white">

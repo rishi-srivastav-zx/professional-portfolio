@@ -18,13 +18,18 @@ import {
 } from "@/components/blog";
 import {
   BLOG_CATEGORIES,
+  PERSON_ID,
   PROFILE,
-  getAllBlogPosts,
-  getFeaturedBlogPost,
+  SITE_URL,
+  buildBreadcrumbSchema,
+  buildPersonSchema,
 } from "@/lib";
+import { getPublicBlogPostsServer } from "@/lib/cms-server";
 import "@/components/blog/blog.css";
 
-const SITE_URL = PROFILE.contact.portfolioUrl.replace(/\/$/, "");
+export const revalidate = 300;
+
+const BLOG_OG_IMAGE = "/assets/images/thumbs/service-fullstack-bright.jpg";
 
 export const metadata: Metadata = {
   title: `Blog — ${PROFILE.fullName}`,
@@ -39,35 +44,59 @@ export const metadata: Metadata = {
       "Exploring development, creative technology, engineering decisions, and lessons learned along the way.",
     type: "website",
     url: `${SITE_URL}/blog`,
+    images: [
+      {
+        url: BLOG_OG_IMAGE,
+        width: 1344,
+        height: 756,
+        alt: `${PROFILE.fullName} — Engineering Blog`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Blog — ${PROFILE.fullName}`,
+    description:
+      "Development notes, engineering decisions, full-stack guides, and lessons learned building modern web applications.",
+    images: [BLOG_OG_IMAGE],
   },
 };
 
-export default function BlogPage() {
-  const allPosts = getAllBlogPosts();
-  const featuredPost = getFeaturedBlogPost();
-  const listingPosts = allPosts.filter((p) => p.slug !== featuredPost.slug);
+export default async function BlogPage() {
+  const allPosts = await getPublicBlogPostsServer();
+  const featuredPost = allPosts.find((p) => p.featured) ?? allPosts[0] ?? null;
+  const listingPosts = featuredPost
+    ? allPosts.filter((p) => p.slug !== featuredPost.slug)
+    : [];
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Blog",
-    name: `${PROFILE.fullName} — Personal Journal`,
-    description:
-      "Development notes, engineering decisions, and full-stack lessons.",
-    url: `${SITE_URL}/blog`,
-    author: {
-      "@type": "Person",
-      name: PROFILE.fullName,
-      url: SITE_URL,
-    },
-    blogPost: allPosts.map((post) => ({
-      "@type": "BlogPosting",
-      headline: post.title,
-      description: post.excerpt,
-      datePublished: post.publishedAt,
-      dateModified: post.updatedAt,
-      url: `${SITE_URL}/blog/${post.slug}`,
-      image: `${SITE_URL}${post.coverImage}`,
-    })),
+    "@graph": [
+      buildPersonSchema(),
+      buildBreadcrumbSchema([
+        { name: "Home", path: "/" },
+        { name: "Blog", path: "/blog" },
+      ]),
+      {
+        "@type": "Blog",
+        "@id": `${SITE_URL}/blog#blog`,
+        name: `${PROFILE.fullName} — Personal Journal`,
+        description:
+          "Development notes, engineering decisions, and full-stack lessons.",
+        url: `${SITE_URL}/blog`,
+        author: { "@id": PERSON_ID },
+        blogPost: allPosts.map((post) => ({
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt,
+          url: `${SITE_URL}/blog/${post.slug}`,
+          image: `${SITE_URL}${post.coverImage}`,
+          author: { "@id": PERSON_ID },
+        })),
+      },
+    ],
   };
 
   return (
@@ -89,7 +118,7 @@ export default function BlogPage() {
               totalArticles={allPosts.length}
               totalCategories={BLOG_CATEGORIES.length - 1}
             />
-            <BlogFeatured post={featuredPost} />
+            {featuredPost ? <BlogFeatured post={featuredPost} /> : null}
             <BlogListingClient posts={listingPosts} />
             <BlogClosing />
           </main>

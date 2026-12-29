@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { env } from "../config/env.js";
 import {
   getImageKitAuthParameters,
   isImageKitConfigured,
@@ -13,8 +14,11 @@ import {
 import { AppError } from "../utils/appError.js";
 
 export async function listMedia(req: Request, res: Response): Promise<void> {
-  const limit = Number(req.query.limit ?? 100);
-  const assets = await listImageKitAssets(Number.isFinite(limit) ? limit : 100);
+  const rawLimit = Number(req.query.limit ?? 100);
+  const limit = Number.isFinite(rawLimit)
+    ? Math.min(200, Math.max(1, Math.floor(rawLimit)))
+    : 100;
+  const assets = await listImageKitAssets(limit);
   res.status(200).json({
     success: true,
     configured: isImageKitConfigured(),
@@ -35,8 +39,8 @@ export async function getMediaAuth(_req: Request, res: Response): Promise<void> 
     success: true,
     data: {
       ...auth,
-      publicKey: process.env.IMAGEKIT_PUBLIC_KEY,
-      urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT,
+      publicKey: env.IMAGEKIT_PUBLIC_KEY,
+      urlEndpoint: env.IMAGEKIT_URL_ENDPOINT,
     },
   });
 }

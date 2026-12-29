@@ -100,8 +100,7 @@
    ** RTL
 
    ================================== Css table of contents End======================================== */
-/* Font Family*/
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Phudu:wght@300..900&display=swap");
+/* Font Family (loaded via preconnected <link> in app/layout.tsx to avoid CSS @import waterfall) */
 /* ========================= Variable Css Start ======================== */
 :root {
   /* Font Family Variable */

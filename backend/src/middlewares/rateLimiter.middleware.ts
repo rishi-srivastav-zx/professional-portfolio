@@ -160,6 +160,21 @@ export function createSearchRateLimiter(
   );
 }
 
+/** 8. Public AI RAG chat rate limiter (abuse & LLM cost protection) */
+export function createAiChatRateLimiter(
+  options?: RateLimiterPolicyOptions,
+): RateLimitRequestHandler {
+  return createPolicyLimiter(
+    "ai-chat",
+    {
+      windowMs: env.AI_CHAT_RATE_LIMIT_WINDOW_MS,
+      max: env.AI_CHAT_RATE_LIMIT_MAX,
+      message: "Too many AI chat requests. Please wait a moment and try again.",
+    },
+    options,
+  );
+}
+
 export const loginRateLimiter = createLoginRateLimiter();
 export const contentWriteRateLimiter = createContentWriteRateLimiter();
 export const bulkImportRateLimiter = createBulkImportRateLimiter();
@@ -167,3 +182,4 @@ export const imagekitUploadRateLimiter = createImageKitUploadRateLimiter();
 export const deleteRateLimiter = createDeleteRateLimiter();
 export const generalApiRateLimiter = createGeneralApiRateLimiter();
 export const searchRateLimiter = createSearchRateLimiter();
+export const aiChatRateLimiter = createAiChatRateLimiter();

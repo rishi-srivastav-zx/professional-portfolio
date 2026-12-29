@@ -6,7 +6,7 @@ import { useAuth } from "@/api/contexts";
 
 export function AdminAuthGate({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { isAuthenticated, refreshUser } = useAuth();
+  const { isAuthenticated, isAdmin, refreshUser } = useAuth();
   const [checking, setChecking] = useState(true);
   const startedRef = useRef(false);
 
@@ -15,20 +15,24 @@ export function AdminAuthGate({ children }: { children: ReactNode }) {
     startedRef.current = true;
 
     if (isAuthenticated) {
+      if (!isAdmin) {
+        router.replace("/");
+        return;
+      }
       setChecking(false);
       return;
     }
 
     void refreshUser().then((user) => {
-      if (!user) {
+      if (!user || user.role !== "ADMIN") {
         router.replace("/");
         return;
       }
       setChecking(false);
     });
-  }, [isAuthenticated, refreshUser, router]);
+  }, [isAuthenticated, isAdmin, refreshUser, router]);
 
-  if (checking || !isAuthenticated) {
+  if (checking || !isAuthenticated || !isAdmin) {
     return (
       <div
         style={{

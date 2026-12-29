@@ -26,6 +26,7 @@ export type AdminSectionId =
   | "ai-processing"
   | "ai-playground"
   | "ai-conversations"
+  | "ai-leads"
   | "ai-analytics"
   | "ai-settings";
 

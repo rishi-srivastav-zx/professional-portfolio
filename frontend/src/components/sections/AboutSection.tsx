@@ -91,7 +91,8 @@ export function AboutSection() {
         <img
           className="about-three-shape position-absolute start-0 w-100"
           src="/assets/images/shapes/about-three-shape.png"
-          alt="shape"
+          alt=""
+          aria-hidden="true"
         />
       </div>
     </section>

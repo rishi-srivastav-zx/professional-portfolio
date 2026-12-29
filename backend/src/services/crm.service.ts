@@ -1,6 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../config/database.js";
 import { AppError } from "../utils/appError.js";
+import {
+  enqueueSyncOutboxEvent,
+  outboxWorker,
+} from "./ai/ingestion/outbox-worker.service.js";
 import type {
   ExperienceInput,
   NavigationInput,
@@ -37,10 +41,20 @@ export async function listPublicProjects() {
 
 export async function createProject(input: ProjectInput) {
   try {
-    const count = await prisma.project.count();
-    return await prisma.project.create({
-      data: { ...input, order: input.order ?? count + 1 },
+    const created = await prisma.$transaction(async (tx) => {
+      const count = await tx.project.count();
+      const row = await tx.project.create({
+        data: { ...input, order: input.order ?? count + 1 },
+      });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "PROJECT",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
     });
+    outboxWorker.nudge();
+    return created;
   } catch (err) {
     handleDbError(err);
   }
@@ -48,7 +62,17 @@ export async function createProject(input: ProjectInput) {
 
 export async function updateProject(id: string, input: Partial<ProjectInput>) {
   try {
-    return await prisma.project.update({ where: { id }, data: input });
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.project.update({ where: { id }, data: input });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "PROJECT",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
+    });
+    outboxWorker.nudge();
+    return updated;
   } catch (err) {
     handleDbError(err);
   }
@@ -56,7 +80,15 @@ export async function updateProject(id: string, input: Partial<ProjectInput>) {
 
 export async function deleteProject(id: string) {
   try {
-    await prisma.project.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.project.delete({ where: { id } });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "PROJECT",
+        entityId: id,
+        operation: "DELETE",
+      });
+    });
+    outboxWorker.nudge();
   } catch (err) {
     handleDbError(err);
   }
@@ -71,15 +103,25 @@ export async function listExperiences() {
 
 export async function createExperience(input: ExperienceInput) {
   try {
-    const count = await prisma.experience.count();
-    const order = input.order ?? count + 1;
-    return await prisma.experience.create({
-      data: {
-        ...input,
-        number: input.number || String(order).padStart(2, "0"),
-        order,
-      },
+    const created = await prisma.$transaction(async (tx) => {
+      const count = await tx.experience.count();
+      const order = input.order ?? count + 1;
+      const row = await tx.experience.create({
+        data: {
+          ...input,
+          number: input.number || String(order).padStart(2, "0"),
+          order,
+        },
+      });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "EXPERIENCE",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
     });
+    outboxWorker.nudge();
+    return created;
   } catch (err) {
     handleDbError(err);
   }
@@ -87,7 +129,17 @@ export async function createExperience(input: ExperienceInput) {
 
 export async function updateExperience(id: string, input: Partial<ExperienceInput>) {
   try {
-    return await prisma.experience.update({ where: { id }, data: input });
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.experience.update({ where: { id }, data: input });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "EXPERIENCE",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
+    });
+    outboxWorker.nudge();
+    return updated;
   } catch (err) {
     handleDbError(err);
   }
@@ -95,7 +147,15 @@ export async function updateExperience(id: string, input: Partial<ExperienceInpu
 
 export async function deleteExperience(id: string) {
   try {
-    await prisma.experience.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.experience.delete({ where: { id } });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "EXPERIENCE",
+        entityId: id,
+        operation: "DELETE",
+      });
+    });
+    outboxWorker.nudge();
   } catch (err) {
     handleDbError(err);
   }
@@ -117,15 +177,25 @@ export async function listPublicServices() {
 
 export async function createService(input: ServiceInput) {
   try {
-    const count = await prisma.service.count();
-    const order = input.order ?? count + 1;
-    return await prisma.service.create({
-      data: {
-        ...input,
-        number: input.number || String(order).padStart(2, "0"),
-        order,
-      },
+    const created = await prisma.$transaction(async (tx) => {
+      const count = await tx.service.count();
+      const order = input.order ?? count + 1;
+      const row = await tx.service.create({
+        data: {
+          ...input,
+          number: input.number || String(order).padStart(2, "0"),
+          order,
+        },
+      });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "SERVICE",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
     });
+    outboxWorker.nudge();
+    return created;
   } catch (err) {
     handleDbError(err);
   }
@@ -133,7 +203,17 @@ export async function createService(input: ServiceInput) {
 
 export async function updateService(id: string, input: Partial<ServiceInput>) {
   try {
-    return await prisma.service.update({ where: { id }, data: input });
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.service.update({ where: { id }, data: input });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "SERVICE",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
+    });
+    outboxWorker.nudge();
+    return updated;
   } catch (err) {
     handleDbError(err);
   }
@@ -141,7 +221,15 @@ export async function updateService(id: string, input: Partial<ServiceInput>) {
 
 export async function deleteService(id: string) {
   try {
-    await prisma.service.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.service.delete({ where: { id } });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "SERVICE",
+        entityId: id,
+        operation: "DELETE",
+      });
+    });
+    outboxWorker.nudge();
   } catch (err) {
     handleDbError(err);
   }
@@ -163,10 +251,20 @@ export async function listPublicTestimonials() {
 
 export async function createTestimonial(input: TestimonialInput) {
   try {
-    const count = await prisma.testimonial.count();
-    return await prisma.testimonial.create({
-      data: { ...input, order: input.order ?? count + 1 },
+    const created = await prisma.$transaction(async (tx) => {
+      const count = await tx.testimonial.count();
+      const row = await tx.testimonial.create({
+        data: { ...input, order: input.order ?? count + 1 },
+      });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "TESTIMONIAL",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
     });
+    outboxWorker.nudge();
+    return created;
   } catch (err) {
     handleDbError(err);
   }
@@ -174,7 +272,17 @@ export async function createTestimonial(input: TestimonialInput) {
 
 export async function updateTestimonial(id: string, input: Partial<TestimonialInput>) {
   try {
-    return await prisma.testimonial.update({ where: { id }, data: input });
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.testimonial.update({ where: { id }, data: input });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "TESTIMONIAL",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+      return row;
+    });
+    outboxWorker.nudge();
+    return updated;
   } catch (err) {
     handleDbError(err);
   }
@@ -182,7 +290,15 @@ export async function updateTestimonial(id: string, input: Partial<TestimonialIn
 
 export async function deleteTestimonial(id: string) {
   try {
-    await prisma.testimonial.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.testimonial.delete({ where: { id } });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "TESTIMONIAL",
+        entityId: id,
+        operation: "DELETE",
+      });
+    });
+    outboxWorker.nudge();
   } catch (err) {
     handleDbError(err);
   }

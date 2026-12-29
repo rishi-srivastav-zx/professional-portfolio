@@ -64,8 +64,13 @@ export function FooterContactForm() {
         <div className="row">
           <div className="col-xl-12">
             <div className="position-relative tw-mb-7">
+              <label htmlFor="contact-name" className="visually-hidden">
+                Your Name
+              </label>
               <input
+                id="contact-name"
                 type="text"
+                autoComplete="name"
                 className="form-control bg-transparent shadow-none tw-rounded-lg text-white tw-ps-7 tw-pe-13 tw-placeholder-text-neutral-100 focus-border-main-600 tw-h-18 focus-tw-placeholder-text-hidden tw-placeholder-transition-2"
                 placeholder="First Name"
                 value={name}
@@ -77,8 +82,13 @@ export function FooterContactForm() {
           </div>
           <div className="col-xl-12">
             <div className="position-relative tw-mb-7">
+              <label htmlFor="contact-email" className="visually-hidden">
+                Email Address
+              </label>
               <input
+                id="contact-email"
                 type="email"
+                autoComplete="email"
                 className="form-control bg-transparent shadow-none tw-rounded-lg text-white tw-ps-7 tw-pe-13 tw-placeholder-text-neutral-100 focus-border-main-600 tw-h-18 focus-tw-placeholder-text-hidden tw-placeholder-transition-2"
                 placeholder="Email Address"
                 value={email}
@@ -90,7 +100,11 @@ export function FooterContactForm() {
           </div>
           <div className="col-xl-12">
             <div className="position-relative tw-mb-7">
+              <label htmlFor="contact-message" className="visually-hidden">
+                Message
+              </label>
               <textarea
+                id="contact-message"
                 className="form-control bg-transparent shadow-none tw-h-196-px tw-rounded-lg text-white tw-ps-7 tw-pe-13 tw-placeholder-text-neutral-100 focus-border-main-600 focus-tw-placeholder-text-hidden tw-placeholder-transition-2"
                 placeholder="Message"
                 value={message}

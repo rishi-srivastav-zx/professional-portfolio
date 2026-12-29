@@ -164,3 +164,317 @@ model NavigationConfig {
 
   @@map("navigation_config")
 }
+
+// ============================================================================
+// AI / RAG Portfolio Assistant Models (Step 04A)
+// ============================================================================
+
+enum KnowledgeCategory {
+  PROJECTS
+  SKILLS
+  SERVICES
+  EXPERIENCE
+  EDUCATION
+  ACHIEVEMENTS
+  CUSTOM
+}
+
+enum KnowledgeOrigin {
+  CMS_SYNC
+  MANUAL
+}
+
+enum KnowledgePublishStatus {
+  PUBLISHED
+  DRAFT
+}
+
+enum AiIndexStatus {
+  INDEXED
+  PENDING
+  STALE
+  PROCESSING
+  ERROR
+}
+
+enum AiDocumentType {
+  PDF
+  DOCX
+  TXT
+  MD
+}
+
+enum AiDocumentStatus {
+  UPLOADED
+  PROCESSING
+  INDEXED
+  FAILED
+}
+
+enum IngestionStage {
+  INGEST
+  CHUNK
+  EMBED
+  INDEX
+}
+
+enum IngestionJobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum AiLanguage {
+  ENGLISH
+  HINDI
+  HINGLISH
+}
+
+enum ConversationStatus {
+  ANSWERED
+  UNANSWERED
+  FLAGGED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+model KnowledgeSource {
+  id                 String                 @id @default(uuid())
+  title              String
+  category           KnowledgeCategory
+  origin             KnowledgeOrigin        @default(MANUAL)
+  publishStatus      KnowledgePublishStatus @default(PUBLISHED) @map("publish_status")
+  indexStatus        AiIndexStatus          @default(PENDING) @map("index_status")
+  summary            String                 @default("")
+  content            String                 @db.Text
+  structuredFields   Json                   @default("[]") @map("structured_fields")
+  tags               String[]               @default([])
+  sourceUrl          String?                @map("source_url")
+  externalEntityType String?                @map("external_entity_type")
+  externalEntityId   String?                @map("external_entity_id")
+  contentHash        String                 @map("content_hash")
+  chunksCount        Int                    @default(0) @map("chunks_count")
+  estimatedTokens    Int                    @default(0) @map("estimated_tokens")
+  embeddingModel     String?                @map("embedding_model")
+  lastIndexedAt      DateTime?              @map("last_indexed_at")
+  errorMessage       String?                @map("error_message") @db.Text
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+  chunks             KnowledgeChunk[]
+  jobs               IngestionJob[]
+
+  @@unique([externalEntityType, externalEntityId])
+  @@index([publishStatus, indexStatus])
+  @@index([category])
+  @@index([contentHash])
+  @@map("ai_knowledge_sources")
+}
+
+model AiDocument {
+  id            String           @id @default(uuid())
+  fileName      String           @map("file_name")
+  fileType      AiDocumentType   @map("file_type")
+  mimeType      String           @map("mime_type")
+  sizeBytes     Int              @map("size_bytes")
+  category      String           @default("Custom")
+  status        AiDocumentStatus @default(UPLOADED)
+  pages         Int              @default(0)
+  chunksCount   Int              @default(0) @map("chunks_count")
+  tokens        Int              @default(0)
+  checksum      String           @unique
+  extractedText String           @default("") @map("extracted_text") @db.Text
+  errorMessage  String?          @map("error_message") @db.Text
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  chunks        KnowledgeChunk[]
+  jobs          IngestionJob[]
+
+  @@index([status, createdAt])
+  @@index([category])
+  @@map("ai_documents")
+}
+
+model KnowledgeChunk {
+  id                  String                       @id @default(uuid())
+  knowledgeSourceId   String?                      @map("knowledge_source_id")
+  documentId          String?                      @map("document_id")
+  chunkIndex          Int                          @map("chunk_index")
+  content             String                       @db.Text
+  tokenCount          Int                          @default(0) @map("token_count")
+  metadata            Json                         @default("{}")
+  sourceTitle         String                       @map("source_title")
+  sourceCategory      String                       @map("source_category")
+  sourceUrl           String?                      @map("source_url")
+  embeddingModel      String                       @map("embedding_model")
+  embeddingDimensions Int                          @default(768) @map("embedding_dimensions")
+  embedding           Unsupported("vector(768)")?
+  searchVector        Unsupported("tsvector")?     @map("search_vector")
+  isActive            Boolean                      @default(true) @map("is_active")
+  createdAt           DateTime                     @default(now()) @map("created_at")
+  knowledgeSource     KnowledgeSource?             @relation(fields: [knowledgeSourceId], references: [id], onDelete: Cascade)
+  document            AiDocument?                  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([knowledgeSourceId, chunkIndex])
+  @@index([documentId, chunkIndex])
+  @@index([isActive, sourceCategory])
+  @@map("ai_knowledge_chunks")
+}
+
+model IngestionJob {
+  id                String             @id @default(uuid())
+  sourceTitle       String             @map("source_title")
+  sourceType        String             @map("source_type")
+  knowledgeSourceId String?            @map("knowledge_source_id")
+  documentId        String?            @map("document_id")
+  stage             IngestionStage     @default(INGEST)
+  status            IngestionJobStatus @default(QUEUED)
+  triggeredBy       String             @default("MANUAL") @map("triggered_by")
+  idempotencyKey    String?            @map("idempotency_key")
+  durationMs        Int?               @map("duration_ms")
+  attempts          Int                @default(0)
+  maxAttempts       Int                @default(3) @map("max_attempts")
+  log               String             @default("") @db.Text
+  errorSummary      String?            @map("error_summary") @db.Text
+  startedAt         DateTime?          @map("started_at")
+  completedAt       DateTime?          @map("completed_at")
+  nextRetryAt       DateTime?          @map("next_retry_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  knowledgeSource   KnowledgeSource?   @relation(fields: [knowledgeSourceId], references: [id], onDelete: SetNull)
+  document          AiDocument?        @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextRetryAt])
+  @@index([sourceType, createdAt])
+  @@index([knowledgeSourceId])
+  @@index([documentId])
+  @@map("ai_ingestion_jobs")
+}
+
+model AiConfiguration {
+  id                  String       @id @default("default")
+  llmProvider         String       @default("Google Gemini") @map("llm_provider")
+  llmModel            String       @default("gemini-3.5-flash-lite") @map("llm_model")
+  temperature         Float        @default(0.3)
+  maxTokens           Int          @default(700) @map("max_tokens")
+  embeddingProvider   String       @default("Google Gemini") @map("embedding_provider")
+  embeddingModel      String       @default("gemini-embedding-001") @map("embedding_model")
+  embeddingDimensions Int          @default(768) @map("embedding_dimensions")
+  chunkSize           Int          @default(500) @map("chunk_size")
+  chunkOverlap        Int          @default(80) @map("chunk_overlap")
+  autoDetectLanguage  Boolean      @default(true) @map("auto_detect_language")
+  supportedLanguages  AiLanguage[] @default([ENGLISH, HINDI, HINGLISH]) @map("supported_languages")
+  fallbackLanguage    AiLanguage   @default(ENGLISH) @map("fallback_language")
+  topK                Int          @default(5) @map("top_k")
+  similarityThreshold Float        @default(0.35) @map("similarity_threshold")
+  hybridSearch        Boolean      @default(true) @map("hybrid_search")
+  strictGroundedMode  Boolean      @default(true) @map("strict_grounded_mode")
+  showCitations       Boolean      @default(true) @map("show_citations")
+  personaPreset       String       @default("Friendly Editorial") @map("persona_preset")
+  systemInstructions  String       @default("") @map("system_instructions") @db.Text
+  updatedAt           DateTime     @updatedAt @map("updated_at")
+
+  @@map("ai_configurations")
+}
+
+model Conversation {
+  id              String                @id @default(uuid())
+  sessionId       String                @map("session_id")
+  isPlayground    Boolean               @default(false) @map("is_playground")
+  visitorName     String?               @map("visitor_name")
+  visitorPhone    String?               @map("visitor_phone")
+  phonePromptSent Boolean               @default(false) @map("phone_prompt_sent")
+  phoneDeclined   Boolean               @default(false) @map("phone_declined")
+  phoneConsentAt  DateTime?             @map("phone_consent_at")
+  firstQuestion   String                @map("first_question")
+  language      AiLanguage            @default(ENGLISH)
+  status        ConversationStatus    @default(ANSWERED)
+  feedback      String?
+  messageCount  Int                   @default(0) @map("message_count")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+  messages      ConversationMessage[]
+
+  @@index([sessionId, createdAt])
+  @@index([isPlayground, status, createdAt])
+  @@index([language])
+  @@map("ai_conversations")
+}
+
+model ConversationMessage {
+  id               String       @id @default(uuid())
+  conversationId   String       @map("conversation_id")
+  role             MessageRole
+  content          String       @db.Text
+  language         AiLanguage   @default(ENGLISH)
+  citations        Json?
+  retrievedChunks  Json?        @map("retrieved_chunks")
+  feedback         String?
+  feedbackNote     String?      @map("feedback_note") @db.Text
+  latencyMs        Int?         @map("latency_ms")
+  promptTokens     Int?         @map("prompt_tokens")
+  completionTokens Int?         @map("completion_tokens")
+  estimatedCostUsd Float?       @map("estimated_cost_usd")
+  isError          Boolean      @default(false) @map("is_error")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  conversation     Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([feedback])
+  @@index([isError, createdAt])
+  @@map("ai_conversation_messages")
+}
+
+// ============================================================================
+// Step 05 — Durable Transactional Outbox for CMS-to-Knowledge Sync
+// ============================================================================
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  DEAD_LETTER
+}
+
+enum OutboxOperation {
+  UPSERT
+  DELETE
+}
+
+model SyncOutboxEvent {
+  id             String          @id @default(uuid())
+  entityType     String          @map("entity_type")
+  entityId       String          @map("entity_id")
+  operation      OutboxOperation @default(UPSERT)
+  status         OutboxStatus    @default(PENDING)
+  attempts       Int             @default(0)
+  maxAttempts    Int             @default(5) @map("max_attempts")
+  lockedBy       String?         @map("locked_by")
+  leaseExpiresAt DateTime?       @map("lease_expires_at")
+  nextRetryAt    DateTime        @default(now()) @map("next_retry_at")
+  lastError      String?         @map("last_error") @db.Text
+  processedAt    DateTime?       @map("processed_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@index([status, nextRetryAt, leaseExpiresAt])
+  @@index([entityType, entityId])
+  @@map("ai_sync_outbox_events")
+}
+
+// ============================================================================
+// Step V-001 — Atomic Daily AI Token Budget Reservation (Prevents TOCTOU Race)
+// ============================================================================
+
+model DailyTokenUsage {
+  dayKey         String   @id @map("day_key")
+  tokensUsed     Int      @default(0) @map("tokens_used")
+  tokensReserved Int      @default(0) @map("tokens_reserved")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("ai_daily_token_usage")
+}

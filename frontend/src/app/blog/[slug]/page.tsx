@@ -19,19 +19,25 @@ import {
   BlogClosing,
 } from "@/components/blog";
 import {
+  PERSON_ID,
   PROFILE,
+  SITE_URL,
+  buildBreadcrumbSchema,
+  buildPersonSchema,
   formatBlogDate,
-  getAdjacentBlogPosts,
-  getAllBlogPosts,
-  getBlogPostBySlug,
-  getRelatedBlogPosts,
 } from "@/lib";
+import {
+  getPublicBlogPostBySlugServer,
+  getPublicBlogPostsServer,
+} from "@/lib/cms-server";
 import "@/components/blog/blog.css";
 
-const SITE_URL = PROFILE.contact.portfolioUrl.replace(/\/$/, "");
+export const revalidate = 300;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getAllBlogPosts().map((post) => ({
+export async function generateStaticParams() {
+  const posts = await getPublicBlogPostsServer();
+  return posts.map((post) => ({
     slug: post.slug,
   }));
 }
@@ -42,7 +48,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getPublicBlogPostBySlugServer(slug);
 
   if (!post) {
     return {
@@ -74,6 +80,12 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [`${SITE_URL}${post.coverImage}`],
+    },
   };
 }
 
@@ -83,7 +95,10 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const [post, allPosts] = await Promise.all([
+    getPublicBlogPostBySlugServer(slug),
+    getPublicBlogPostsServer(),
+  ]);
 
   if (!post) {
     notFound();
@@ -96,29 +111,44 @@ export default async function BlogDetailPage({
     )
     .map((h) => ({ id: h.id, text: h.text }));
 
-  const { previous, next } = getAdjacentBlogPosts(post.slug);
-  const related = getRelatedBlogPosts(post.slug, 3);
+  const currentIdx = allPosts.findIndex((p) => p.slug === post.slug);
+  const previous = currentIdx > 0 ? allPosts[currentIdx - 1] : null;
+  const next =
+    currentIdx !== -1 && currentIdx < allPosts.length - 1
+      ? allPosts[currentIdx + 1]
+      : null;
+  const others = allPosts.filter((p) => p.slug !== post.slug);
+  const related = [
+    ...others.filter((p) => p.category === post.category),
+    ...others.filter((p) => p.category !== post.category),
+  ].slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    image: `${SITE_URL}${post.coverImage}`,
-    datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
-    author: {
-      "@type": "Person",
-      name: PROFILE.fullName,
-      url: SITE_URL,
-    },
-    publisher: {
-      "@type": "Person",
-      name: PROFILE.fullName,
-    },
-    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
-    articleSection: post.category,
-    keywords: post.tags.join(", "),
+    "@graph": [
+      buildPersonSchema(),
+      buildBreadcrumbSchema([
+        { name: "Home", path: "/" },
+        { name: "Blog", path: "/blog" },
+        { name: post.title, path: `/blog/${post.slug}` },
+      ]),
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.excerpt,
+        image: `${SITE_URL}${post.coverImage}`,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": PERSON_ID },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": `${SITE_URL}/blog/${post.slug}`,
+        },
+        articleSection: post.category,
+        keywords: post.tags.join(", "),
+      },
+    ],
   };
 
   return (
@@ -165,7 +195,7 @@ export default async function BlogDetailPage({
                     <div className="blg-author-chip">
                       <img
                         className="blg-author-avatar"
-                        src="/assets/images/thumbs/rishi-footer-thumb.png"
+                        src="/assets/images/thumbs/rishi-footer-thumb.webp"
                         alt={PROFILE.fullName}
                         width={48}
                         height={48}

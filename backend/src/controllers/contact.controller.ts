@@ -5,14 +5,20 @@ import {
   listContactMessages,
   markContactMessageRead,
 } from "../services/contact.service.js";
+import { z } from "zod";
 import { AppError } from "../utils/appError.js";
 import { createContactMessageSchema } from "../validators/contact.validator.js";
+
+const uuidSchema = z.string().uuid("Invalid message ID format.");
 
 function extractId(req: Request): string {
   const raw = req.params.id;
   const id = Array.isArray(raw) ? raw[0] : raw;
-  if (!id) throw new AppError("Message ID is required.", 400);
-  return id;
+  const parsed = uuidSchema.safeParse(id);
+  if (!parsed.success) {
+    throw new AppError("Invalid message ID format.", 400);
+  }
+  return parsed.data;
 }
 
 export async function submitContact(req: Request, res: Response): Promise<void> {
@@ -25,8 +31,10 @@ export async function submitContact(req: Request, res: Response): Promise<void> 
   });
 }
 
-export async function getContacts(_req: Request, res: Response): Promise<void> {
-  const result = await listContactMessages();
+export async function getContacts(req: Request, res: Response): Promise<void> {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
+  const result = await listContactMessages({ page, limit });
   res.status(200).json({ success: true, ...result });
 }
 

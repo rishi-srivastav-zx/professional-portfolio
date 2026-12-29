@@ -6,32 +6,40 @@ import { PROFILE } from "@/lib";
 import type { ProjectItem } from "@/types/cms";
 import { PortfolioCard } from "./PortfolioCard";
 
-export function PortfolioSection() {
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export function PortfolioSection({
+  initialProjects = [],
+}: {
+  initialProjects?: ProjectItem[];
+}) {
+  const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
+  const [loading, setLoading] = useState(initialProjects.length === 0);
+  const [error, setError] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    crmService
+  const loadProjects = (showLoader = false) => {
+    if (showLoader) setLoading(true);
+    setError(null);
+    return crmService
       .getPublicProjects()
       .then((items) => {
-        if (!active) return;
-        setProjects(items);
+        if (items.length > 0 || initialProjects.length === 0) {
+          setProjects(items);
+        }
       })
       .catch(() => {
-        if (!active) return;
-        setProjects([]);
+        if (initialProjects.length === 0) {
+          setError("Unable to load projects right now.");
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
+  };
 
-    return () => {
-      active = false;
-    };
+  useEffect(() => {
+    void loadProjects(initialProjects.length === 0);
   }, []);
 
   // Mobile-only horizontal auto-sliding carousel (desktop >= 768px untouched)
@@ -145,6 +153,17 @@ export function PortfolioSection() {
                 <div className="w-100 text-center py-5 text-heading">
                   Loading projects...
                 </div>
+              ) : error ? (
+                <div className="w-100 text-center py-5 text-heading">
+                  <p className="mb-2">{error}</p>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-dark"
+                    onClick={() => void loadProjects()}
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : projects.length === 0 ? (
                 <div className="w-100 text-center py-5 text-heading">
                   No published projects available yet.
@@ -153,6 +172,7 @@ export function PortfolioSection() {
                 projects.map((project) => (
                   <PortfolioCard
                     key={project.id}
+                    slug={project.slug}
                     title={project.title}
                     tags={project.technologies}
                     thumb={project.thumbnail}

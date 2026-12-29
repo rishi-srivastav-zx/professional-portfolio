@@ -5,6 +5,8 @@ import {
   disconnectDatabase,
 } from "./config/database.js";
 import { env } from "./config/env.js";
+import { outboxWorker } from "./services/ai/ingestion/outbox-worker.service.js";
+import { recoverStaleIngestionJobs } from "./services/ai/ingestion/pipeline.service.js";
 import { logger, sanitizeErrorMessage } from "./utils/logger.js";
 
 let server: Server | null = null;
@@ -46,6 +48,12 @@ async function startServer(): Promise<void> {
     logger.info("Database Provider: Aiven PostgreSQL");
     logger.info("Prisma Client: Initialized");
     logger.info("Database Health: Healthy");
+    await recoverStaleIngestionJobs().catch((error) => {
+      logger.warn(
+        `Stale ingestion job recovery skipped: ${sanitizeErrorMessage(error)}`,
+      );
+    });
+    outboxWorker.start();
     logger.blank();
     logger.success(`Backend running on http://localhost:${env.PORT}`);
   } else {
@@ -60,14 +68,14 @@ async function startServer(): Promise<void> {
   logger.divider();
 }
 
-async function shutdown(signal: string): Promise<void> {
+async function shutdown(signal: string, exitCode = 0): Promise<void> {
   if (isShuttingDown) {
     return;
   }
   isShuttingDown = true;
 
   logger.blank();
-  logger.info(`Received ${signal}. Shutting down gracefully...`);
+  logger.info(`Received ${signal}. Shutting down gracefully (exitCode=${exitCode})...`);
 
   const forceExitTimer = setTimeout(() => {
     logger.error("Forced shutdown after timeout.");
@@ -83,10 +91,11 @@ async function shutdown(signal: string): Promise<void> {
       logger.info("HTTP server closed cleanly.");
     }
 
+    await outboxWorker.stop();
     await disconnectDatabase();
     logger.info("Prisma Client disconnected cleanly.");
     clearTimeout(forceExitTimer);
-    process.exit(0);
+    process.exit(exitCode);
   } catch (error) {
     logger.error(`Error during shutdown: ${sanitizeErrorMessage(error)}`);
     clearTimeout(forceExitTimer);
@@ -97,10 +106,18 @@ async function shutdown(signal: string): Promise<void> {
 if (!signalsRegistered) {
   signalsRegistered = true;
   process.on("SIGINT", () => {
-    void shutdown("SIGINT");
+    void shutdown("SIGINT", 0);
   });
   process.on("SIGTERM", () => {
-    void shutdown("SIGTERM");
+    void shutdown("SIGTERM", 0);
+  });
+  process.on("unhandledRejection", (reason) => {
+    logger.error(`Unhandled promise rejection: ${sanitizeErrorMessage(reason)}`);
+    void shutdown("unhandledRejection", 1);
+  });
+  process.on("uncaughtException", (error) => {
+    logger.error(`Uncaught exception: ${sanitizeErrorMessage(error)}`);
+    void shutdown("uncaughtException", 1);
   });
 }
 

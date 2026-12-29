@@ -28,6 +28,7 @@ import { TestimonialsManager } from "./TestimonialsManager";
 import {
   AiAnalyticsView,
   AiConfigurationView,
+  AiLeadsView,
   AiOverviewView,
   AiPlaygroundView,
   ConversationsManager,
@@ -89,6 +90,8 @@ function ActiveSectionView() {
       return <AiPlaygroundView />;
     case "ai-conversations":
       return <ConversationsManager />;
+    case "ai-leads":
+      return <AiLeadsView />;
     case "ai-analytics":
       return <AiAnalyticsView />;
     case "ai-settings":

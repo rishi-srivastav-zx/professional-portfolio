@@ -19,13 +19,18 @@ export function HeroBanner() {
             <div className="banner-three-wrapper position-relative z-1">
               <div className="banner-three-man position-absolute start-50 translate-middle-x">
                 <img
-                  src="/assets/images/shapes/banner-three-man.png"
-                  alt={PROFILE.fullName}
+                  src="/assets/images/shapes/banner-three-man.webp"
+                  alt={`${PROFILE.fullName} — ${PROFILE.shortRole}`}
+                  fetchPriority="high"
+                  decoding="async"
                 />
               </div>
-              <h1 className="banner-three-title text-black tw-mb-30">
+              <p
+                className="banner-three-title text-black tw-mb-30"
+                aria-hidden="true"
+              >
                 developer
-              </h1>
+              </p>
               <div className="banner-three-wrap d-flex justify-content-between align-items-end position-relative z-1">
                 <div
                   className="banner-three-left tw-rounded-lg"
@@ -33,10 +38,10 @@ export function HeroBanner() {
                   data-aos-duration="1000"
                   data-aos-delay="200"
                 >
-                  <h2 className="banner-three-left-title tw-text-3xl tw-mb-6">
+                  <h1 className="banner-three-left-title tw-text-3xl tw-mb-6">
                     Hello! I&apos;m {PROFILE.fullName} <br />a software engineer
                     and full stack developer.
-                  </h2>
+                  </h1>
                   <div className="banner-three-list">
                     <ul>
                       {SKILLS.map((skill) => (
@@ -47,7 +52,8 @@ export function HeroBanner() {
                           <span>
                             <img
                               src="/assets/images/icons/banner-three-pluse.svg"
-                              alt="pluse"
+                              alt=""
+                              aria-hidden="true"
                             />
                           </span>
                           {skill}
@@ -82,7 +88,8 @@ export function HeroBanner() {
                 <div className="banner-three-line-shape position-absolute start-50 translate-middle-x z-n1">
                   <img
                     src="/assets/images/shapes/banner-three-shape.png"
-                    alt="shape"
+                    alt=""
+                    aria-hidden="true"
                   />
                   <div className="banner-three-carcel-shape">
                     <div>

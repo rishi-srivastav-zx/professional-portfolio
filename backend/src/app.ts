@@ -8,6 +8,7 @@ import {
   errorHandler,
   notFoundHandler,
 } from "./middlewares/error.middleware.js";
+import { aiRouter } from "./routes/ai.routes.js";
 import { createAuthRouter } from "./routes/auth.routes.js";
 import { contactRouter } from "./routes/contact.routes.js";
 import { contentRouter } from "./routes/content.routes.js";
@@ -186,6 +187,7 @@ export function createApp(options?: {
   app.use("/api/contact", contactRouter);
   app.use("/api/media", mediaRouter);
   app.use("/api/content", contentRouter);
+  app.use("/api/ai", aiRouter);
   app.use(
     "/api/auth",
     createAuthRouter({ rateLimiterOptions: options?.authRateLimiterOptions }),

@@ -4,7 +4,7 @@ import { FooterBottom } from "./FooterBottom";
 
 export function FooterSection() {
   return (
-    <section
+    <footer
       id="contact"
       className="footer-three-area pt-120 tw-pb-10 position-relative z-1"
     >
@@ -41,8 +41,10 @@ export function FooterSection() {
                 <div className="footer-three-top-thumb tw-w-160-px">
                   <img
                     className="tw-rounded-lg w-100"
-                    src="/assets/images/thumbs/rishi-footer-thumb.png"
+                    src="/assets/images/thumbs/rishi-footer-thumb.webp"
                     alt={PROFILE.fullName}
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
                 <div className="footer-three-top-content d-flex justify-content-between flex-column">
@@ -104,9 +106,10 @@ export function FooterSection() {
         <img
           className="position-absolute top-0 start-0 z-n1"
           src="/assets/images/shapes/footer-three-bg-shape.png"
-          alt="shape"
+          alt=""
+          aria-hidden="true"
         />
       </div>
-    </section>
+    </footer>
   );
 }

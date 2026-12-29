@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PROFILE } from "@/lib";
 
 export function FooterBottom() {
@@ -16,39 +17,39 @@ export function FooterBottom() {
                   <h4 className="tw-text-2xl text-white tw-mb-2">Quick Links</h4>
                   <ul className="d-flex tw-gap-2 flex-wrap">
                     <li>
-                      <a className="tw-text-lg text-white" href="/">
+                      <Link className="tw-text-lg text-white" href="/">
                         Home,
-                      </a>
+                      </Link>
                     </li>
                     <li>
-                      <a className="tw-text-lg text-white" href="/#about">
+                      <Link className="tw-text-lg text-white" href="/#about">
                         About Me,
-                      </a>
+                      </Link>
                     </li>
                     <li>
-                      <a className="tw-text-lg text-white" href="/#services">
-                        Skills,
-                      </a>
+                      <Link className="tw-text-lg text-white" href="/services">
+                        Services,
+                      </Link>
                     </li>
                     <li>
-                      <a className="tw-text-lg text-white" href="/#portfolio">
-                        Work,
-                      </a>
+                      <Link className="tw-text-lg text-white" href="/projects">
+                        Projects,
+                      </Link>
                     </li>
                     <li>
-                      <a className="tw-text-lg text-white" href="/#experience">
+                      <Link className="tw-text-lg text-white" href="/#experience">
                         Experience,
-                      </a>
+                      </Link>
                     </li>
                     <li>
-                      <a className="tw-text-lg text-white" href="/blog">
+                      <Link className="tw-text-lg text-white" href="/blog">
                         Blog,
-                      </a>
+                      </Link>
                     </li>
                     <li>
-                      <a className="tw-text-lg text-white" href="/#contact">
+                      <Link className="tw-text-lg text-white" href="/#contact">
                         Contact
-                      </a>
+                      </Link>
                     </li>
                   </ul>
                 </div>

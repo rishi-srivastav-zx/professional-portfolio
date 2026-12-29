@@ -3,6 +3,10 @@ import { prisma } from "../config/database.js";
 import { safeDeleteImageKitAsset } from "./imagekit.service.js";
 import { AppError } from "../utils/appError.js";
 import {
+  enqueueSyncOutboxEvent,
+  outboxWorker,
+} from "./ai/ingestion/outbox-worker.service.js";
+import {
   estimateReadTimeFromContent,
   type BulkCommitRow,
   type CreateContentInput,
@@ -135,7 +139,7 @@ export async function createContentItem(
   userId?: string,
 ): Promise<ContentItem> {
   try {
-    return await prisma.$transaction(async (tx) => {
+    const created = await prisma.$transaction(async (tx) => {
       const existing = await tx.contentItem.findUnique({
         where: { slug: input.slug },
         select: { id: true },
@@ -150,7 +154,7 @@ export async function createContentItem(
       });
       const nextQueueOrder = (maxOrderAgg._max.queueOrder ?? 0) + 1;
 
-      return tx.contentItem.create({
+      const row = await tx.contentItem.create({
         data: {
           title: input.title,
           slug: input.slug,
@@ -174,7 +178,22 @@ export async function createContentItem(
           createdById: userId ?? null,
         },
       });
+
+      if (row.status === ContentLifecycleStatus.LIVE) {
+        await enqueueSyncOutboxEvent(tx, {
+          entityType: "BLOG",
+          entityId: row.id,
+          operation: "UPSERT",
+        });
+      }
+
+      return row;
     });
+
+    if (created.status === ContentLifecycleStatus.LIVE) {
+      outboxWorker.nudge();
+    }
+    return created;
   } catch (error) {
     mapPrismaError(error);
   }
@@ -217,7 +236,7 @@ export async function updateContentItem(
         oldFileIdToClean = existing.featuredImageFileId;
       }
 
-      return tx.contentItem.update({
+      const row = await tx.contentItem.update({
         where: { id },
         data: {
           ...(input.title !== undefined ? { title: input.title } : {}),
@@ -250,6 +269,14 @@ export async function updateContentItem(
           publishedAt: existing.publishedAt,
         },
       });
+
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "BLOG",
+        entityId: row.id,
+        operation: "UPSERT",
+      });
+
+      return row;
     });
   } catch (error) {
     mapPrismaError(error);
@@ -260,11 +287,12 @@ export async function updateContentItem(
     void safeDeleteImageKitAsset(oldFileIdToClean, { excludeContentId: id });
   }
 
+  outboxWorker.nudge();
   return updated;
 }
 
 export async function publishContentItem(id: string): Promise<ContentItem> {
-  return prisma.$transaction(async (tx) => {
+  const published = await prisma.$transaction(async (tx) => {
     const existing = await tx.contentItem.findUnique({ where: { id } });
     if (!existing) {
       throw new AppError("Content item not found.", 404);
@@ -273,14 +301,25 @@ export async function publishContentItem(id: string): Promise<ContentItem> {
       throw new AppError("This content item is already live.", 409);
     }
 
-    return tx.contentItem.update({
+    const row = await tx.contentItem.update({
       where: { id },
       data: {
         status: ContentLifecycleStatus.LIVE,
         publishedAt: existing.publishedAt ?? new Date(),
       },
     });
+
+    await enqueueSyncOutboxEvent(tx, {
+      entityType: "BLOG",
+      entityId: row.id,
+      operation: "UPSERT",
+    });
+
+    return row;
   });
+
+  outboxWorker.nudge();
+  return published;
 }
 
 export async function moveContentToQueue(id: string): Promise<ContentItem> {
@@ -311,15 +350,22 @@ export async function moveContentToQueue(id: string): Promise<ContentItem> {
 export async function deleteContentItem(id: string): Promise<void> {
   let fileIdToClean: string | null = null;
   try {
-    const existing = await prisma.contentItem.findUnique({
-      where: { id },
-      select: { featuredImageFileId: true },
+    await prisma.$transaction(async (tx) => {
+      const existing = await tx.contentItem.findUnique({
+        where: { id },
+        select: { featuredImageFileId: true },
+      });
+      if (!existing) {
+        throw new AppError("Content item not found.", 404);
+      }
+      fileIdToClean = existing.featuredImageFileId;
+      await tx.contentItem.delete({ where: { id } });
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "BLOG",
+        entityId: id,
+        operation: "DELETE",
+      });
     });
-    if (!existing) {
-      throw new AppError("Content item not found.", 404);
-    }
-    fileIdToClean = existing.featuredImageFileId;
-    await prisma.contentItem.delete({ where: { id } });
   } catch (error) {
     mapPrismaError(error);
   }
@@ -328,37 +374,54 @@ export async function deleteContentItem(id: string): Promise<void> {
   if (fileIdToClean) {
     void safeDeleteImageKitAsset(fileIdToClean);
   }
+  outboxWorker.nudge();
 }
 
 export async function bulkDeleteContentItems(ids: string[]): Promise<number> {
-  const existing = await prisma.contentItem.findMany({
-    where: { id: { in: ids } },
-    select: { featuredImageFileId: true },
-  });
-  const fileIds = Array.from(
-    new Set(
-      existing
-        .map((r) => r.featuredImageFileId)
-        .filter((fid): fid is string => Boolean(fid)),
-    ),
-  );
+  const { deletedCount, fileIds } = await prisma.$transaction(async (tx) => {
+    const existing = await tx.contentItem.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, featuredImageFileId: true },
+    });
+    const uniqueFileIds = Array.from(
+      new Set(
+        existing
+          .map((r) => r.featuredImageFileId)
+          .filter((fid): fid is string => Boolean(fid)),
+      ),
+    );
 
-  const result = await prisma.contentItem.deleteMany({
-    where: { id: { in: ids } },
+    const result = await tx.contentItem.deleteMany({
+      where: { id: { in: ids } },
+    });
+
+    for (const row of existing) {
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "BLOG",
+        entityId: row.id,
+        operation: "DELETE",
+      });
+    }
+
+    return { deletedCount: result.count, fileIds: uniqueFileIds };
   });
 
   for (const fid of fileIds) {
     void safeDeleteImageKitAsset(fid);
   }
+  if (deletedCount > 0) {
+    outboxWorker.nudge();
+  }
 
-  return result.count;
+  return deletedCount;
 }
 
 export async function bulkUpdateContentStatus(
   ids: string[],
   status: ContentLifecycleStatus,
 ): Promise<number> {
-  return prisma.$transaction(async (tx) => {
+  const count = await prisma.$transaction(async (tx) => {
+    let updatedCount = 0;
     if (status === ContentLifecycleStatus.LIVE) {
       const res = await tx.contentItem.updateMany({
         where: {
@@ -370,18 +433,33 @@ export async function bulkUpdateContentStatus(
           publishedAt: new Date(),
         },
       });
-      return res.count;
+      updatedCount = res.count;
+    } else {
+      const res = await tx.contentItem.updateMany({
+        where: { id: { in: ids } },
+        data: {
+          status,
+          ...(status === ContentLifecycleStatus.DRAFT ? { publishedAt: null } : {}),
+        },
+      });
+      updatedCount = res.count;
     }
 
-    const res = await tx.contentItem.updateMany({
-      where: { id: { in: ids } },
-      data: {
-        status,
-        ...(status === ContentLifecycleStatus.DRAFT ? { publishedAt: null } : {}),
-      },
-    });
-    return res.count;
+    for (const id of ids) {
+      await enqueueSyncOutboxEvent(tx, {
+        entityType: "BLOG",
+        entityId: id,
+        operation: "UPSERT",
+      });
+    }
+
+    return updatedCount;
   });
+
+  if (ids.length > 0) {
+    outboxWorker.nudge();
+  }
+  return count;
 }
 
 export async function getAllExistingSlugs(): Promise<Set<string>> {
