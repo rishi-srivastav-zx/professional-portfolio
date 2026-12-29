@@ -24,11 +24,12 @@ async function startServer(): Promise<void> {
   logger.info("Starting Express server...");
 
   await new Promise<void>((resolve) => {
-    server = app.listen(env.PORT, () => {
+    const httpServer = app.listen(env.PORT, () => {
       resolve();
     });
+    server = httpServer;
 
-    server.on("error", (error: NodeJS.ErrnoException) => {
+    httpServer.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code === "EADDRINUSE") {
         logger.error(`Port ${env.PORT} is already in use.`);
       } else {
