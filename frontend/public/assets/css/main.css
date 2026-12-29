@@ -8191,8 +8191,11 @@ body.tw-magic-cursor #magic-cursor {
   }
 }
 .banner-three-title {
+  font-family: var(--heading-font);
+  font-weight: 600;
   font-size: 397px;
   line-height: 83%;
+  white-space: nowrap;
 }
 @media screen and (max-width: 1799px) {
   .banner-three-title {

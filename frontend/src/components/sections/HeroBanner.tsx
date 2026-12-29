@@ -26,7 +26,7 @@ export function HeroBanner() {
                 />
               </div>
               <p
-                className="banner-three-title text-black tw-mb-30"
+                className="banner-three-title h1 text-black tw-mb-30"
                 aria-hidden="true"
               >
                 developer
