@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PROFILE } from "@/lib";
 import { BrandLogo } from "@/components/shared";
+import { HangingCoffeeMug } from "@/components/buy-me-coffee";
 import { DesktopMenu } from "./DesktopMenu";
 
 export function Header() {
@@ -138,6 +139,7 @@ export function Header() {
           {/* Header Right End */}
         </nav>
       </div>
+      <HangingCoffeeMug />
     </header>
   );
 }

@@ -24,6 +24,7 @@ export const API_ENDPOINTS = {
   },
   CONTACT: {
     BASE: "/api/contact",
+    PAYMENT_LEAD: "/api/contact/payment-lead",
   },
   CRM: {
     BOOTSTRAP: "/api/crm/bootstrap",

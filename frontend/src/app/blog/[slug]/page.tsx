@@ -56,10 +56,15 @@ export async function generateMetadata({
     };
   }
 
+  const ogImageUrl = post.coverImage.startsWith("http")
+    ? post.coverImage
+    : `${SITE_URL}${post.coverImage.replace(/\.webp$/i, ".jpg")}`;
+
   return {
     title: post.title,
     description: post.excerpt,
-    keywords: post.tags,
+    keywords: [post.category, ...post.tags, PROFILE.fullName],
+    authors: [{ name: post.author?.name || PROFILE.fullName, url: SITE_URL }],
     alternates: {
       canonical: `${SITE_URL}/blog/${post.slug}`,
     },
@@ -67,13 +72,17 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
+      locale: "en_IN",
+      siteName: PROFILE.fullName,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
-      authors: [PROFILE.fullName],
+      section: post.category,
+      tags: post.tags,
+      authors: [post.author?.name || PROFILE.fullName],
       url: `${SITE_URL}/blog/${post.slug}`,
       images: [
         {
-          url: `${SITE_URL}${post.coverImage}`,
+          url: ogImageUrl,
           width: 1344,
           height: 756,
           alt: post.coverAlt,
@@ -84,7 +93,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      images: [`${SITE_URL}${post.coverImage}`],
+      images: [ogImageUrl],
     },
   };
 }

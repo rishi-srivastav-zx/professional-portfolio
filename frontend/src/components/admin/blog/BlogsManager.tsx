@@ -1,19 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Database,
   Edit3,
   Eye,
   FileText,
-  Info,
   Plus,
   RefreshCw,
   Search,
   Star,
   Trash2,
 } from "lucide-react";
+import {
+  contentService,
+  type ContentLifecycleStatus,
+  type ContentRecord,
+} from "@/api/services/content/content.service";
+import { getErrorMessage } from "@/api/utils/errorHandler";
+import { PROFILE } from "@/lib";
 import { formatBlogDate } from "@/lib/blog";
 import { useCms } from "@/lib/cms";
 import type { AdminBlogPost, ContentStatus } from "@/types/cms";
@@ -24,20 +31,55 @@ import { BLOG_EDITOR_CATEGORIES, createEmptyBlogDraft } from "./blogUtils";
 
 const PAGE_SIZE = 6;
 
+interface ManagedBlogPost extends AdminBlogPost {
+  lifecycleStatus: ContentLifecycleStatus;
+  featuredImageFileId: string | null;
+}
+
+function recordToManagedPost(record: ContentRecord): ManagedBlogPost {
+  return {
+    id: record.id,
+    slug: record.slug,
+    title: record.title,
+    excerpt: record.excerpt,
+    category: record.category as AdminBlogPost["category"],
+    tags: record.tags ?? [],
+    coverImage: record.featuredImage || "/assets/images/thumbs/service-fullstack-bright.webp",
+    coverAlt: record.featuredAlt || record.title,
+    publishedAt: record.publishedAt ?? record.createdAt,
+    updatedAt: record.updatedAt,
+    readTime: record.readTime || "3 min read",
+    featured: Boolean(record.featured),
+    content: Array.isArray(record.content) ? record.content : [],
+    status: record.status === "LIVE" ? "published" : "draft",
+    lifecycleStatus: record.status,
+    author: {
+      name: record.author || PROFILE.fullName,
+      role: PROFILE.shortRole,
+      bio: "",
+    },
+    featuredImageFileId: record.featuredImageFileId,
+    seo: {
+      seoTitle: record.metaTitle ?? undefined,
+      metaDescription: record.metaDescription ?? undefined,
+      keywords: record.keywords ?? [],
+      canonicalUrl: record.canonicalUrl ?? undefined,
+    },
+  };
+}
+
 export function BlogsManager() {
-  const {
-    state,
-    upsertBlog,
-    deleteBlog,
-    toggleBlogStatus,
-    toggleBlogFeatured,
-    notify,
-  } = useCms();
+  const { notify } = useCms();
+
+  const [posts, setPosts] = useState<ManagedBlogPost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const [mode, setMode] = useState<"list" | "editor">("list");
   const [editingDraft, setEditingDraft] = useState<BlogDraftState | null>(null);
-  const [previewPost, setPreviewPost] = useState<AdminBlogPost | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminBlogPost | null>(null);
+  const [previewPost, setPreviewPost] = useState<ManagedBlogPost | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ManagedBlogPost | null>(null);
   const [isReloading, setIsReloading] = useState(false);
 
   // Filters & Pagination
@@ -48,22 +90,52 @@ export function BlogsManager() {
   const [sortBy, setSortBy] = useState<"newest" | "oldest">("newest");
   const [page, setPage] = useState(1);
 
+  const fetchPosts = useCallback(async (showSpinner = true) => {
+    if (showSpinner) setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await contentService.list({
+        page: 1,
+        limit: 100,
+        status: "ALL",
+        sort: "newest",
+      });
+      setPosts(res.items.map(recordToManagedPost));
+    } catch (err) {
+      setLoadError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchPosts(true);
+  }, [fetchPosts]);
+
   const stats = useMemo(() => {
-    const total = state.blogs.length;
-    const published = state.blogs.filter((b) => b.status === "published").length;
-    const drafts = state.blogs.filter((b) => b.status === "draft").length;
-    const featured = state.blogs.filter((b) => b.featured).length;
+    const total = posts.length;
+    const published = posts.filter((b) => b.lifecycleStatus === "LIVE").length;
+    const drafts = posts.filter((b) => b.lifecycleStatus !== "LIVE").length;
+    const featured = posts.filter((b) => b.featured).length;
     return { total, published, drafts, featured };
-  }, [state.blogs]);
+  }, [posts]);
+
+  const categoryOptions = useMemo(() => {
+    const merged = new Set<string>(BLOG_EDITOR_CATEGORIES);
+    for (const p of posts) {
+      if (p.category) merged.add(p.category);
+    }
+    return Array.from(merged);
+  }, [posts]);
 
   const allTags = useMemo(
-    () => Array.from(new Set(state.blogs.flatMap((b) => b.tags))).sort(),
-    [state.blogs],
+    () => Array.from(new Set(posts.flatMap((b) => b.tags))).sort(),
+    [posts],
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = state.blogs.filter((post) => {
+    const list = posts.filter((post) => {
       if (categoryFilter !== "all" && post.category !== categoryFilter) return false;
       if (statusFilter !== "all" && post.status !== statusFilter) return false;
       if (featuredFilter === "featured" && !post.featured) return false;
@@ -81,7 +153,7 @@ export function BlogsManager() {
       const bTime = new Date(b.publishedAt).getTime();
       return sortBy === "newest" ? bTime - aTime : aTime - bTime;
     });
-  }, [state.blogs, query, categoryFilter, statusFilter, featuredFilter, sortBy]);
+  }, [posts, query, categoryFilter, statusFilter, featuredFilter, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -92,7 +164,7 @@ export function BlogsManager() {
     setMode("editor");
   };
 
-  const openEdit = (post: AdminBlogPost) => {
+  const openEdit = (post: ManagedBlogPost) => {
     setEditingDraft({
       ...post,
       tags: [...post.tags],
@@ -110,8 +182,119 @@ export function BlogsManager() {
     setMode("editor");
   };
 
+  const handleSaveDraft = async (draft: Omit<AdminBlogPost, "id" | "updatedAt"> & { id?: string }) => {
+    const existing = draft.id ? posts.find((p) => p.id === draft.id) : undefined;
+    const basePayload = {
+      title: draft.title.trim(),
+      slug: draft.slug.trim(),
+      excerpt: draft.excerpt.trim(),
+      content: draft.content,
+      category: draft.category,
+      tags: draft.tags,
+      author: draft.author?.name?.trim() || existing?.author?.name || PROFILE.fullName,
+      featuredImage: draft.coverImage.trim(),
+      featuredAlt: draft.coverAlt.trim() || draft.title.trim(),
+      readTime: draft.readTime,
+      featured: draft.featured,
+      metaTitle: draft.seo?.seoTitle?.trim() || null,
+      metaDescription: draft.seo?.metaDescription?.trim() || null,
+      keywords: draft.seo?.keywords ?? [],
+      canonicalUrl: draft.seo?.canonicalUrl?.trim() || null,
+    };
+
+    try {
+      if (draft.id) {
+        let updated = await contentService.update(draft.id, basePayload);
+        if (draft.status === "published" && updated.status !== "LIVE") {
+          updated = await contentService.publish(updated.id);
+        } else if (draft.status === "draft" && updated.status === "LIVE") {
+          await contentService.bulkStatus([updated.id], "DRAFT");
+          updated = { ...updated, status: "DRAFT" };
+        }
+        const mapped = recordToManagedPost(updated);
+        setPosts((prev) => prev.map((p) => (p.id === mapped.id ? mapped : p)));
+        notify("Blog updated", `"${mapped.title}" saved to PostgreSQL.`);
+      } else {
+        let created = await contentService.create({
+          ...basePayload,
+          status: "DRAFT",
+        });
+        if (draft.status === "published") {
+          created = await contentService.publish(created.id);
+        }
+        const mapped = recordToManagedPost(created);
+        setPosts((prev) => [mapped, ...prev]);
+        notify("Blog created", `"${mapped.title}" saved to PostgreSQL.`);
+      }
+      setEditingDraft(null);
+      setMode("list");
+    } catch (err) {
+      notify("Save failed", getErrorMessage(err), "error");
+    }
+  };
+
+  const handleToggleStatus = async (post: ManagedBlogPost) => {
+    setBusyId(post.id);
+    try {
+      if (post.lifecycleStatus === "LIVE") {
+        await contentService.bulkStatus([post.id], "DRAFT");
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === post.id
+              ? { ...p, status: "draft", lifecycleStatus: "DRAFT" }
+              : p,
+          ),
+        );
+        notify("Moved to Draft", `"${post.title}" is now hidden from the live blog.`, "info");
+      } else {
+        const updated = await contentService.publish(post.id);
+        const mapped = recordToManagedPost(updated);
+        setPosts((prev) => prev.map((p) => (p.id === mapped.id ? mapped : p)));
+        notify("Blog published", `"${post.title}" is now live!`);
+      }
+    } catch (err) {
+      notify("Status update failed", getErrorMessage(err), "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleFeatured = async (post: ManagedBlogPost) => {
+    setBusyId(post.id);
+    try {
+      const updated = await contentService.update(post.id, {
+        featured: !post.featured,
+      });
+      const mapped = recordToManagedPost(updated);
+      setPosts((prev) => prev.map((p) => (p.id === mapped.id ? mapped : p)));
+      notify(
+        mapped.featured ? "Marked as Featured" : "Removed from Featured",
+        mapped.title,
+        "info",
+      );
+    } catch (err) {
+      notify("Update failed", getErrorMessage(err), "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (post: ManagedBlogPost) => {
+    setBusyId(post.id);
+    try {
+      await contentService.remove(post.id);
+      setPosts((prev) => prev.filter((p) => p.id !== post.id));
+      setDeleteTarget(null);
+      notify("Blog deleted", `Removed "${post.title}" from PostgreSQL.`, "info");
+    } catch (err) {
+      notify("Delete failed", getErrorMessage(err), "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   if (mode === "editor" && editingDraft) {
-    const existingSlugs = state.blogs
+    const existingSlugs = posts
       .filter((b) => b.id !== editingDraft.id)
       .map((b) => b.slug);
 
@@ -121,11 +304,7 @@ export function BlogsManager() {
         existingSlugs={existingSlugs}
         allTags={allTags}
         isEditing={Boolean(editingDraft.id)}
-        onSave={(draft) => {
-          upsertBlog(draft);
-          setEditingDraft(null);
-          setMode("list");
-        }}
+        onSave={(draft) => void handleSaveDraft(draft)}
         onCancel={() => {
           setEditingDraft(null);
           setMode("list");
@@ -134,7 +313,7 @@ export function BlogsManager() {
     );
   }
 
-  const handleReload = () => {
+  const handleReload = async () => {
     if (isReloading) return;
     setIsReloading(true);
     setQuery("");
@@ -144,10 +323,9 @@ export function BlogsManager() {
     setSortBy("newest");
     setPage(1);
     setPreviewPost(null);
-    window.setTimeout(() => {
-      setIsReloading(false);
-      notify("Blog list reloaded", "Refreshed the Blog Management view only.", "info");
-    }, 350);
+    await fetchPosts(false);
+    setIsReloading(false);
+    notify("Blog list reloaded", "Synced latest articles from PostgreSQL.", "info");
   };
 
   return (
@@ -157,21 +335,21 @@ export function BlogsManager() {
         <div>
           <h1 className="cms-page-title">Blog Management</h1>
           <p className="cms-page-desc">
-            Create, edit, preview, and organize structured articles using the existing <code>BlogContentBlock[]</code> schema.
+            Create, edit, publish, preview, and organize structured articles backed by PostgreSQL (<code>/api/content</code>).
           </p>
         </div>
         <div className="cms-row" style={{ gap: 8 }}>
           <button
             type="button"
             className="cms-btn cms-btn-secondary"
-            onClick={handleReload}
-            disabled={isReloading}
+            onClick={() => void handleReload()}
+            disabled={isReloading || loading}
             title="Reload Blog Management view"
             aria-label="Reload Blog Management view"
           >
             <RefreshCw
               size={14}
-              className={isReloading ? "cms-spin" : undefined}
+              className={isReloading || loading ? "cms-spin" : undefined}
             />
             {isReloading ? "Reloading..." : "Reload"}
           </button>
@@ -181,11 +359,11 @@ export function BlogsManager() {
         </div>
       </div>
 
-      {/* Explicit Frontend State Notice */}
+      {/* Live DB status notice */}
       <div className="cms-blog-notice">
-        <Info size={15} style={{ flexShrink: 0, color: "var(--cms-info)" }} />
+        <Database size={15} style={{ flexShrink: 0, color: "var(--cms-success)" }} />
         <span>
-          <strong>Frontend CMS State Mode:</strong> Changes update the live admin dashboard state immediately and are initialized from your 6 static posts in <code>src/lib/blog.ts</code>. Database/API persistence is not connected yet.
+          <strong>Connected to PostgreSQL:</strong> All changes save immediately via <code>/api/content</code> and sync directly with your live blog.
         </span>
       </div>
 
@@ -202,7 +380,7 @@ export function BlogsManager() {
           </strong>
         </div>
         <div className="cms-blog-stat">
-          <span className="cms-blog-stat-label">Draft Blogs</span>
+          <span className="cms-blog-stat-label">Draft / Queue</span>
           <strong className="cms-blog-stat-value" style={{ color: "var(--cms-warning)" }}>
             {stats.drafts}
           </strong>
@@ -215,7 +393,7 @@ export function BlogsManager() {
         </div>
       </div>
 
-      {/* Category & Tag Quick Filters */}
+      {/* Category Quick Filters */}
       <div className="cms-card" style={{ padding: "12px 16px" }}>
         <div className="cms-row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: "var(--cms-text-secondary)", marginRight: 4 }}>
@@ -229,10 +407,10 @@ export function BlogsManager() {
               setPage(1);
             }}
           >
-            All ({state.blogs.length})
+            All ({posts.length})
           </button>
-          {BLOG_EDITOR_CATEGORIES.map((category) => {
-            const count = state.blogs.filter((b) => b.category === category).length;
+          {categoryOptions.map((category) => {
+            const count = posts.filter((b) => b.category === category).length;
             return (
               <button
                 key={category}
@@ -283,7 +461,7 @@ export function BlogsManager() {
             >
               <option value="all">All statuses</option>
               <option value="published">Published</option>
-              <option value="draft">Draft</option>
+              <option value="draft">Draft / Queue</option>
             </select>
 
             <select
@@ -317,7 +495,15 @@ export function BlogsManager() {
           </div>
         </div>
 
-        {paginated.length === 0 ? (
+        {loadError ? (
+          <div style={{ padding: 24, color: "var(--cms-danger)", fontSize: 13.5 }}>
+            <strong>Unable to load blogs from backend:</strong> {loadError}
+          </div>
+        ) : loading ? (
+          <div style={{ padding: 36, textAlign: "center", color: "var(--cms-text-muted)", fontSize: 13.5 }}>
+            Loading blogs from PostgreSQL...
+          </div>
+        ) : paginated.length === 0 ? (
           <EmptyState
             icon={<FileText size={20} />}
             title="No matching blog posts"
@@ -342,131 +528,146 @@ export function BlogsManager() {
                   </tr>
                 </thead>
                 <tbody>
-                  {paginated.map((post) => (
-                    <tr key={post.id}>
-                      <td>
-                        <div className="cms-row" style={{ gap: 10, minWidth: 220 }}>
-                          <img
-                            src={post.coverImage}
-                            alt={post.coverAlt}
-                            style={{
-                              width: 56,
-                              height: 36,
-                              borderRadius: 6,
-                              objectFit: "cover",
-                              border: "1px solid var(--cms-border)",
-                              flexShrink: 0,
-                            }}
-                          />
-                          <div style={{ minWidth: 0 }}>
-                            <div
+                  {paginated.map((post) => {
+                    const rowBusy = busyId === post.id;
+                    return (
+                      <tr key={post.id} style={{ opacity: rowBusy ? 0.65 : 1 }}>
+                        <td>
+                          <div className="cms-row" style={{ gap: 10, minWidth: 220 }}>
+                            <img
+                              src={post.coverImage}
+                              alt={post.coverAlt}
                               style={{
-                                fontWeight: 600,
-                                fontSize: 13,
-                                color: "var(--cms-text)",
-                                maxWidth: 240,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
+                                width: 56,
+                                height: 36,
+                                borderRadius: 6,
+                                objectFit: "cover",
+                                border: "1px solid var(--cms-border)",
+                                flexShrink: 0,
                               }}
-                              title={post.title}
-                            >
-                              {post.title}
-                            </div>
-                            <div style={{ fontSize: 11.5, color: "var(--cms-text-muted)" }}>
-                              {post.readTime} · {post.content.length} blocks
+                            />
+                            <div style={{ minWidth: 0 }}>
+                              <div
+                                style={{
+                                  fontWeight: 600,
+                                  fontSize: 13,
+                                  color: "var(--cms-text)",
+                                  maxWidth: 240,
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  whiteSpace: "nowrap",
+                                }}
+                                title={post.title}
+                              >
+                                {post.title}
+                              </div>
+                              <div style={{ fontSize: 11.5, color: "var(--cms-text-muted)" }}>
+                                {post.readTime} · {post.content.length} blocks
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="cms-badge cms-badge-neutral">{post.category}</span>
-                      </td>
-                      <td>
-                        <code
-                          style={{
-                            fontSize: 11.5,
-                            color: "var(--cms-text-secondary)",
-                            display: "inline-block",
-                            maxWidth: 165,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                          title={`/blog/${post.slug}`}
-                        >
-                          {post.slug}
-                        </code>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() => toggleBlogStatus(post.id)}
-                          className={`cms-badge ${
-                            post.status === "published" ? "cms-badge-success" : "cms-badge-warning"
-                          }`}
-                          style={{ cursor: "pointer", border: "none" }}
-                          title="Click to toggle Published / Draft"
-                        >
-                          {post.status === "published" ? "Published" : "Draft"}
-                        </button>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={`cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm ${
-                            post.featured ? "is-featured-star" : ""
-                          }`}
-                          onClick={() => toggleBlogFeatured(post.id)}
-                          title={post.featured ? "Featured article (click to unfeature)" : "Set as featured article"}
-                          aria-label={post.featured ? "Unfeature article" : "Set as featured article"}
-                        >
-                          <Star
-                            size={15}
-                            fill={post.featured ? "currentColor" : "none"}
-                          />
-                        </button>
-                      </td>
-                      <td style={{ fontSize: 12.5, whiteSpace: "nowrap", color: "var(--cms-text-secondary)" }}>
-                        {formatBlogDate(post.publishedAt)}
-                      </td>
-                      <td style={{ fontSize: 12.5, whiteSpace: "nowrap", color: "var(--cms-text-muted)" }}>
-                        {formatBlogDate(post.updatedAt)}
-                      </td>
-                      <td>
-                        <div className="cms-row" style={{ justifyContent: "flex-end", gap: 4 }}>
+                        </td>
+                        <td>
+                          <span className="cms-badge cms-badge-neutral">{post.category}</span>
+                        </td>
+                        <td>
+                          <code
+                            style={{
+                              fontSize: 11.5,
+                              color: "var(--cms-text-secondary)",
+                              display: "inline-block",
+                              maxWidth: 165,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                            title={`/blog/${post.slug}`}
+                          >
+                            {post.slug}
+                          </code>
+                        </td>
+                        <td>
                           <button
                             type="button"
-                            className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                            onClick={() => openEdit(post)}
-                            title="Edit"
-                            aria-label={`Edit ${post.title}`}
+                            disabled={rowBusy}
+                            onClick={() => void handleToggleStatus(post)}
+                            className={`cms-badge ${
+                              post.lifecycleStatus === "LIVE"
+                                ? "cms-badge-success"
+                                : post.lifecycleStatus === "QUEUE"
+                                  ? "cms-badge-info"
+                                  : "cms-badge-warning"
+                            }`}
+                            style={{ cursor: rowBusy ? "wait" : "pointer", border: "none" }}
+                            title="Click to toggle Published / Draft"
                           >
-                            <Edit3 size={14} />
+                            {post.lifecycleStatus === "LIVE"
+                              ? "Published"
+                              : post.lifecycleStatus === "QUEUE"
+                                ? "Queue"
+                                : "Draft"}
                           </button>
+                        </td>
+                        <td>
                           <button
                             type="button"
-                            className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                            onClick={() => setPreviewPost(post)}
-                            title="Preview"
-                            aria-label={`Preview ${post.title}`}
+                            disabled={rowBusy}
+                            className={`cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm ${
+                              post.featured ? "is-featured-star" : ""
+                            }`}
+                            onClick={() => void handleToggleFeatured(post)}
+                            title={post.featured ? "Featured article (click to unfeature)" : "Set as featured article"}
+                            aria-label={post.featured ? "Unfeature article" : "Set as featured article"}
                           >
-                            <Eye size={14} />
+                            <Star
+                              size={15}
+                              fill={post.featured ? "currentColor" : "none"}
+                            />
                           </button>
-                          <button
-                            type="button"
-                            className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                            onClick={() => setDeleteTarget(post)}
-                            title="Delete"
-                            aria-label={`Delete ${post.title}`}
-                            style={{ color: "var(--cms-danger)" }}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td style={{ fontSize: 12.5, whiteSpace: "nowrap", color: "var(--cms-text-secondary)" }}>
+                          {formatBlogDate(post.publishedAt)}
+                        </td>
+                        <td style={{ fontSize: 12.5, whiteSpace: "nowrap", color: "var(--cms-text-muted)" }}>
+                          {formatBlogDate(post.updatedAt)}
+                        </td>
+                        <td>
+                          <div className="cms-row" style={{ justifyContent: "flex-end", gap: 4 }}>
+                            <button
+                              type="button"
+                              className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
+                              disabled={rowBusy}
+                              onClick={() => openEdit(post)}
+                              title="Edit"
+                              aria-label={`Edit ${post.title}`}
+                            >
+                              <Edit3 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
+                              onClick={() => setPreviewPost(post)}
+                              title="Preview"
+                              aria-label={`Preview ${post.title}`}
+                            >
+                              <Eye size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
+                              disabled={rowBusy}
+                              onClick={() => setDeleteTarget(post)}
+                              title="Delete"
+                              aria-label={`Delete ${post.title}`}
+                              style={{ color: "var(--cms-danger)" }}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -516,16 +717,15 @@ export function BlogsManager() {
         title="Delete blog post?"
         description={
           deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.title}" from the current frontend CMS state?`
+            ? `Permanently delete "${deleteTarget.title}" from PostgreSQL?`
             : ""
         }
         confirmLabel="Delete blog"
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => {
           if (deleteTarget) {
-            deleteBlog(deleteTarget.id);
+            void handleDelete(deleteTarget);
           }
-          setDeleteTarget(null);
         }}
       />
     </div>

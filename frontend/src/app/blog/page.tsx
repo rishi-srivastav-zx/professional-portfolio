@@ -32,17 +32,29 @@ export const revalidate = 300;
 const BLOG_OG_IMAGE = "/assets/images/thumbs/service-fullstack-bright.jpg";
 
 export const metadata: Metadata = {
-  title: `Blog — ${PROFILE.fullName}`,
+  title: `Engineering Blog — ${PROFILE.fullName}`,
   description:
-    "Development notes, engineering decisions, full-stack guides, and lessons learned building modern web applications.",
+    "Full-stack engineering notes, Next.js guides, Node.js REST API patterns, dashboard UX tips, and practical AI workflows by Rishi Srivastav.",
+  keywords: [
+    "Engineering Blog",
+    "Next.js",
+    "React",
+    "Node.js",
+    "TypeScript",
+    "REST APIs",
+    "Full Stack Development",
+    PROFILE.fullName,
+  ],
   alternates: {
     canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
-    title: `Blog — ${PROFILE.fullName}`,
+    title: `Engineering Blog — ${PROFILE.fullName}`,
     description:
-      "Exploring development, creative technology, engineering decisions, and lessons learned along the way.",
+      "Full-stack engineering notes, Next.js guides, Node.js REST API patterns, dashboard UX tips, and practical AI workflows by Rishi Srivastav.",
     type: "website",
+    locale: "en_IN",
+    siteName: PROFILE.fullName,
     url: `${SITE_URL}/blog`,
     images: [
       {
@@ -55,9 +67,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `Blog — ${PROFILE.fullName}`,
+    title: `Engineering Blog — ${PROFILE.fullName}`,
     description:
-      "Development notes, engineering decisions, full-stack guides, and lessons learned building modern web applications.",
+      "Full-stack engineering notes, Next.js guides, Node.js REST API patterns, dashboard UX tips, and practical AI workflows by Rishi Srivastav.",
     images: [BLOG_OG_IMAGE],
   },
 };

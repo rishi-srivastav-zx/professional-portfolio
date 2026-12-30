@@ -3,6 +3,7 @@ import {
   getContacts,
   removeContact,
   submitContact,
+  submitPaymentLead,
   toggleContactRead,
 } from "../controllers/contact.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
@@ -17,6 +18,7 @@ export const contactRouter = Router();
 
 // Public contact submission (rate-limited + origin-verified)
 contactRouter.post("/", verifyOrigin, contentWriteRateLimiter, submitContact);
+contactRouter.post("/payment-lead", verifyOrigin, contentWriteRateLimiter, submitPaymentLead);
 
 // Admin message management
 contactRouter.use(authenticate, requireAdmin);

@@ -1,6 +1,11 @@
 import { prisma } from "../config/database.js";
 import { AppError } from "../utils/appError.js";
-import type { CreateContactMessageInput } from "../validators/contact.validator.js";
+import type {
+  CreateContactMessageInput,
+  CreatePaymentLeadInput,
+} from "../validators/contact.validator.js";
+
+export const PAYMENT_LEAD_PREFIX = "[PAYMENT LEAD]";
 
 export async function createContactMessage(input: CreateContactMessageInput) {
   return prisma.contactMessage.create({
@@ -8,6 +13,26 @@ export async function createContactMessage(input: CreateContactMessageInput) {
       name: input.name,
       email: input.email,
       message: input.message,
+    },
+  });
+}
+
+export async function createPaymentLead(input: CreatePaymentLeadInput) {
+  const roundedAmount = Math.round(input.amount);
+  const details = [
+    `${PAYMENT_LEAD_PREFIX} Buy Me a Coffee UPI payment verification`,
+    `Amount: ₹${roundedAmount}`,
+    `Phone: ${input.phone}`,
+  ];
+  if (input.upiId) {
+    details.push(`UPI ID: ${input.upiId}`);
+  }
+
+  return prisma.contactMessage.create({
+    data: {
+      name: input.name,
+      email: input.phone,
+      message: details.join(" | "),
     },
   });
 }

@@ -3,15 +3,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
+  Coffee,
   Eye,
   Mail,
   MailOpen,
+  Phone,
   RefreshCw,
   Search,
   Trash2,
 } from "lucide-react";
 import {
   contactService,
+  isPaymentLead,
   type ContactLead,
 } from "@/api/services/contact/contact.service";
 import { getErrorMessage } from "@/api/utils/errorHandler";
@@ -36,7 +39,9 @@ export function FormLeadsManager() {
   const [error, setError] = useState<string | null>(null);
 
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
+  const [filter, setFilter] = useState<
+    "all" | "payment" | "contact" | "unread" | "read"
+  >("all");
   const [selected, setSelected] = useState<ContactLead | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ContactLead | null>(null);
 
@@ -61,6 +66,9 @@ export function FormLeadsManager() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return leads.filter((lead) => {
+      const payment = isPaymentLead(lead);
+      if (filter === "payment" && !payment) return false;
+      if (filter === "contact" && payment) return false;
       if (filter === "unread" && lead.isRead) return false;
       if (filter === "read" && !lead.isRead) return false;
       if (!q) return true;
@@ -102,6 +110,10 @@ export function FormLeadsManager() {
   };
 
   const readCount = Math.max(0, leads.length - unreadCount);
+  const paymentCount = useMemo(
+    () => leads.filter((lead) => isPaymentLead(lead)).length,
+    [leads],
+  );
 
   return (
     <div className="cms-stack" style={{ gap: 16 }}>
@@ -124,10 +136,16 @@ export function FormLeadsManager() {
       </div>
 
       {/* Stats */}
-      <div className="cms-grid cms-grid-3" style={{ gap: 12 }}>
+      <div className="cms-grid cms-grid-4" style={{ gap: 12 }}>
         <div className="cms-blog-stat">
           <span className="cms-blog-stat-label">Total Leads</span>
           <strong className="cms-blog-stat-value">{leads.length}</strong>
+        </div>
+        <div className="cms-blog-stat">
+          <span className="cms-blog-stat-label">Payment Leads</span>
+          <strong className="cms-blog-stat-value" style={{ color: "var(--cms-info)" }}>
+            {paymentCount}
+          </strong>
         </div>
         <div className="cms-blog-stat">
           <span className="cms-blog-stat-label">Unread</span>
@@ -152,16 +170,27 @@ export function FormLeadsManager() {
               style={{ paddingLeft: 32 }}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search name, email, or message..."
+              placeholder="Search name, email, phone, or message..."
             />
           </div>
           <select
             className="cms-select"
-            style={{ width: 150 }}
+            style={{ width: 170 }}
             value={filter}
-            onChange={(e) => setFilter(e.target.value as "all" | "unread" | "read")}
+            onChange={(e) =>
+              setFilter(
+                e.target.value as
+                  | "all"
+                  | "payment"
+                  | "contact"
+                  | "unread"
+                  | "read",
+              )
+            }
           >
             <option value="all">All leads</option>
+            <option value="payment">Payment leads</option>
+            <option value="contact">Contact leads</option>
             <option value="unread">Unread only</option>
             <option value="read">Read only</option>
           </select>
@@ -187,79 +216,101 @@ export function FormLeadsManager() {
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>Email</th>
-                  <th>Message</th>
+                  <th>Type</th>
+                  <th>Contact</th>
+                  <th>Details</th>
                   <th>Status</th>
                   <th>Received</th>
                   <th style={{ textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((lead) => (
-                  <tr key={lead.id} style={{ opacity: lead.isRead ? 0.85 : 1 }}>
-                    <td style={{ fontWeight: lead.isRead ? 500 : 700, whiteSpace: "nowrap" }}>
-                      {lead.name}
-                    </td>
-                    <td style={{ whiteSpace: "nowrap" }}>
-                      <a href={`mailto:${lead.email}`} style={{ color: "var(--cms-info)" }}>
-                        {lead.email}
-                      </a>
-                    </td>
-                    <td>
-                      <div
-                        style={{
-                          maxWidth: 340,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                          color: "var(--cms-text-secondary)",
-                          fontSize: 12.5,
-                        }}
-                      >
-                        {lead.message}
-                      </div>
-                    </td>
-                    <td>
-                      <span
-                        className={`cms-badge ${
-                          lead.isRead ? "cms-badge-neutral" : "cms-badge-warning"
-                        }`}
-                      >
-                        {lead.isRead ? "Read" : "Unread"}
-                      </span>
-                    </td>
-                    <td style={{ fontSize: 12, whiteSpace: "nowrap", color: "var(--cms-text-muted)" }}>
-                      {fmtDate(lead.createdAt)}
-                    </td>
-                    <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                      <button
-                        type="button"
-                        className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                        onClick={() => setSelected(lead)}
-                        title="View message"
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                        onClick={() => void handleToggleRead(lead)}
-                        title={lead.isRead ? "Mark as unread" : "Mark as read"}
-                      >
-                        {lead.isRead ? <Mail size={14} /> : <MailOpen size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
-                        style={{ color: "var(--cms-danger)" }}
-                        onClick={() => setDeleteTarget(lead)}
-                        title="Delete"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {filtered.map((lead) => {
+                  const payment = isPaymentLead(lead);
+                  return (
+                    <tr key={lead.id} style={{ opacity: lead.isRead ? 0.85 : 1 }}>
+                      <td style={{ fontWeight: lead.isRead ? 500 : 700, whiteSpace: "nowrap" }}>
+                        {lead.name}
+                      </td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        <span
+                          className={`cms-badge ${
+                            payment ? "cms-badge-success" : "cms-badge-neutral"
+                          }`}
+                          style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                        >
+                          {payment ? <Coffee size={11} /> : <Mail size={11} />}
+                          {payment ? "Payment" : "Contact"}
+                        </span>
+                      </td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        <a
+                          href={
+                            payment
+                              ? `tel:${lead.email.replace(/\s+/g, "")}`
+                              : `mailto:${lead.email}`
+                          }
+                          style={{ color: "var(--cms-info)" }}
+                        >
+                          {lead.email}
+                        </a>
+                      </td>
+                      <td>
+                        <div
+                          style={{
+                            maxWidth: 320,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            color: "var(--cms-text-secondary)",
+                            fontSize: 12.5,
+                          }}
+                        >
+                          {lead.message}
+                        </div>
+                      </td>
+                      <td>
+                        <span
+                          className={`cms-badge ${
+                            lead.isRead ? "cms-badge-neutral" : "cms-badge-warning"
+                          }`}
+                        >
+                          {lead.isRead ? "Read" : "Unread"}
+                        </span>
+                      </td>
+                      <td style={{ fontSize: 12, whiteSpace: "nowrap", color: "var(--cms-text-muted)" }}>
+                        {fmtDate(lead.createdAt)}
+                      </td>
+                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        <button
+                          type="button"
+                          className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
+                          onClick={() => setSelected(lead)}
+                          title="View details"
+                        >
+                          <Eye size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
+                          onClick={() => void handleToggleRead(lead)}
+                          title={lead.isRead ? "Mark as unread" : "Mark as read"}
+                        >
+                          {lead.isRead ? <Mail size={14} /> : <MailOpen size={14} />}
+                        </button>
+                        <button
+                          type="button"
+                          className="cms-btn cms-btn-ghost cms-btn-icon cms-btn-sm"
+                          style={{ color: "var(--cms-danger)" }}
+                          onClick={() => setDeleteTarget(lead)}
+                          title="Delete"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -291,12 +342,21 @@ export function FormLeadsManager() {
                 {selected.isRead ? <Mail size={14} /> : <Check size={14} />}
                 {selected.isRead ? "Mark Unread" : "Mark Read"}
               </button>
-              <a
-                href={`mailto:${selected.email}?subject=Re:%20Your%20inquiry`}
-                className="cms-btn cms-btn-primary"
-              >
-                Reply via Email
-              </a>
+              {isPaymentLead(selected) ? (
+                <a
+                  href={`tel:${selected.email.replace(/\s+/g, "")}`}
+                  className="cms-btn cms-btn-primary"
+                >
+                  <Phone size={14} /> Call Sender
+                </a>
+              ) : (
+                <a
+                  href={`mailto:${selected.email}?subject=Re:%20Your%20inquiry`}
+                  className="cms-btn cms-btn-primary"
+                >
+                  Reply via Email
+                </a>
+              )}
             </>
           ) : null
         }
@@ -321,11 +381,34 @@ export function FormLeadsManager() {
                 </div>
               </div>
             </div>
-            <div className="cms-field">
-              <span className="cms-label">Email</span>
-              <a href={`mailto:${selected.email}`} style={{ fontSize: 14, color: "var(--cms-info)" }}>
-                {selected.email}
-              </a>
+            <div className="cms-grid cms-grid-2">
+              <div className="cms-field">
+                <span className="cms-label">Lead Type</span>
+                <div>
+                  <span
+                    className={`cms-badge ${
+                      isPaymentLead(selected) ? "cms-badge-success" : "cms-badge-neutral"
+                    }`}
+                  >
+                    {isPaymentLead(selected) ? "Payment Lead" : "Contact Lead"}
+                  </span>
+                </div>
+              </div>
+              <div className="cms-field">
+                <span className="cms-label">
+                  {isPaymentLead(selected) ? "Mobile Number" : "Email"}
+                </span>
+                <a
+                  href={
+                    isPaymentLead(selected)
+                      ? `tel:${selected.email.replace(/\s+/g, "")}`
+                      : `mailto:${selected.email}`
+                  }
+                  style={{ fontSize: 14, color: "var(--cms-info)" }}
+                >
+                  {selected.email}
+                </a>
+              </div>
             </div>
             <div className="cms-field">
               <span className="cms-label">Message</span>

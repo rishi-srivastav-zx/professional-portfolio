@@ -13,7 +13,7 @@ export function getSiteUrl(): string {
 
 export const SITE_URL = getSiteUrl();
 export const SITE_NAME = `${PROFILE.fullName} — ${PROFILE.shortRole}`;
-export const DEFAULT_OG_IMAGE = "/assets/images/thumbs/about-three-thumb.png";
+export const DEFAULT_OG_IMAGE = "/assets/images/og-rishi-srivastav.jpg";
 
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;

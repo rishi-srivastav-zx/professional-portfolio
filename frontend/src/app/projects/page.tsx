@@ -41,8 +41,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: DEFAULT_OG_IMAGE,
-        width: 1000,
-        height: 1200,
+        width: 1200,
+        height: 630,
         alt: `Projects by ${PROFILE.fullName}`,
       },
     ],

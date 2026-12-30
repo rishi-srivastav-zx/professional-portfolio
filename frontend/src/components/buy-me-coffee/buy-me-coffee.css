@@ -1,0 +1,297 @@
+/* Buy Me a Coffee — Header Cup Button & Support Popover */
+
+.bmc-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.bmc-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(2, 8, 13, 0.12);
+  background: #f5f5f5;
+  color: #02080d;
+  cursor: pointer;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.bmc-btn:hover,
+.bmc-btn:focus-visible {
+  background: #ff5100;
+  border-color: #ff5100;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 81, 0, 0.24);
+  outline: none;
+}
+
+.bmc-btn:focus-visible {
+  box-shadow:
+    0 0 0 3px rgba(255, 81, 0, 0.28),
+    0 8px 20px rgba(255, 81, 0, 0.2);
+}
+
+.bmc-cup-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  overflow: visible;
+}
+
+/* Subtle rising steam animation */
+.bmc-steam {
+  transform-origin: center bottom;
+  opacity: 0.7;
+  animation: bmc-steam-rise 2.4s ease-in-out infinite;
+}
+
+.bmc-steam-2 {
+  animation-delay: 0.8s;
+}
+
+.bmc-steam-3 {
+  animation-delay: 1.6s;
+}
+
+@keyframes bmc-steam-rise {
+  0% {
+    transform: translateY(1px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-2.2px);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(1px);
+    opacity: 0.25;
+  }
+}
+
+.bmc-btn:hover .bmc-steam {
+  opacity: 1;
+}
+
+/* Desktop hover tooltip */
+.bmc-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  padding: 6px 11px;
+  border-radius: 7px;
+  background: #02080d;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 120;
+}
+
+.bmc-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #02080d;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.bmc-wrap:hover .bmc-tooltip,
+.bmc-btn:focus-visible + .bmc-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Accessible popover when no external link is configured yet */
+.bmc-popover {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 8, 13, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.bmc-card {
+  width: 100%;
+  max-width: 380px;
+  background: #faf9f7;
+  color: #02080d;
+  border: 1px solid rgba(2, 8, 13, 0.12);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(2, 8, 13, 0.22);
+}
+
+.bmc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bmc-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff5100;
+}
+
+.bmc-close {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(2, 8, 13, 0.12);
+  background: #ffffff;
+  color: #02080d;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bmc-close:hover {
+  background: #02080d;
+  color: #ffffff;
+}
+
+.bmc-card-title {
+  font-family: var(--heading-font), sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 8px;
+  color: #02080d;
+}
+
+.bmc-card-text {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #475569;
+  margin: 0 0 18px;
+}
+
+.bmc-card-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.bmc-action-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: none;
+  background: #ff5100;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.bmc-action-primary:hover {
+  background: #e04600;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.bmc-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(2, 8, 13, 0.16);
+  background: #ffffff;
+  color: #02080d;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.bmc-action-secondary:hover {
+  border-color: #02080d;
+  background: #f3f4f6;
+  color: #02080d;
+}
+
+/* Responsive sizing for tablet & mobile header */
+@media (max-width: 991px) {
+  .bmc-btn {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (max-width: 767px) {
+  .bmc-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+  }
+
+  .bmc-cup-svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .bmc-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bmc-steam {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .bmc-btn,
+  .bmc-tooltip,
+  .bmc-action-primary,
+  .bmc-action-secondary {
+    transition: none;
+  }
+}

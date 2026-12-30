@@ -24,7 +24,7 @@ export const metadata: Metadata = {
       "Important disclaimers for portfolio content, project demos, AI responses, and external links.",
     type: "website",
     url: `${SITE_URL}${PATH}`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1000, height: 1200, alt: PROFILE.fullName }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: PROFILE.fullName }],
   },
   twitter: {
     card: "summary_large_image",

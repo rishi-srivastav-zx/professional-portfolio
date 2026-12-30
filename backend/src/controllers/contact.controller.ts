@@ -1,13 +1,17 @@
 import type { Request, Response } from "express";
 import {
   createContactMessage,
+  createPaymentLead,
   deleteContactMessage,
   listContactMessages,
   markContactMessageRead,
 } from "../services/contact.service.js";
 import { z } from "zod";
 import { AppError } from "../utils/appError.js";
-import { createContactMessageSchema } from "../validators/contact.validator.js";
+import {
+  createContactMessageSchema,
+  createPaymentLeadSchema,
+} from "../validators/contact.validator.js";
 
 const uuidSchema = z.string().uuid("Invalid message ID format.");
 
@@ -27,6 +31,16 @@ export async function submitContact(req: Request, res: Response): Promise<void> 
   res.status(201).json({
     success: true,
     message: "Message sent successfully!",
+    data: { id: saved.id, createdAt: saved.createdAt },
+  });
+}
+
+export async function submitPaymentLead(req: Request, res: Response): Promise<void> {
+  const input = createPaymentLeadSchema.parse(req.body);
+  const saved = await createPaymentLead(input);
+  res.status(201).json({
+    success: true,
+    message: "Payment verification submitted successfully!",
     data: { id: saved.id, createdAt: saved.createdAt },
   });
 }

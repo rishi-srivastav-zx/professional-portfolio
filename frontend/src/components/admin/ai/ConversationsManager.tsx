@@ -90,7 +90,15 @@ export function ConversationsManager() {
         />
       ) : (
         <div className="cms-grid cms-grid-2" style={{ gap: 20, alignItems: "start" }}>
-          <div className="cms-stack" style={{ gap: 8 }}>
+          <div
+            className="cms-stack"
+            style={{
+              gap: 8,
+              maxHeight: "calc(100vh - 260px)",
+              overflowY: "auto",
+              paddingRight: 4,
+            }}
+          >
             {threads.map((t) => (
               <button
                 key={t.id}
@@ -103,6 +111,7 @@ export function ConversationsManager() {
                   border: `1px solid ${t.id === selectedId ? "var(--cms-info)" : "var(--cms-border)"}`,
                   background: t.id === selectedId ? "var(--cms-surface-subtle)" : "var(--cms-surface)",
                   cursor: "pointer",
+                  flexShrink: 0,
                 }}
               >
                 <div className="cms-row" style={{ justifyContent: "space-between", gap: 8 }}>
@@ -130,37 +139,61 @@ export function ConversationsManager() {
 
           <div
             style={{
-              padding: 16,
               borderRadius: 12,
               border: "1px solid var(--cms-border)",
               background: "var(--cms-surface)",
+              maxHeight: "calc(100vh - 260px)",
+              minHeight: 360,
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
             }}
           >
             {!selected ? (
-              <div className="ai-mono-meta">Select a conversation to inspect messages.</div>
+              <div className="ai-mono-meta" style={{ padding: 16 }}>
+                Select a conversation to inspect messages.
+              </div>
             ) : (
-              <div className="cms-stack" style={{ gap: 12 }}>
-                <div className="ai-mono-meta">
+              <>
+                <div
+                  className="ai-mono-meta"
+                  style={{
+                    padding: "14px 16px",
+                    borderBottom: "1px solid var(--cms-border)",
+                    flexShrink: 0,
+                  }}
+                >
                   THREAD // {selected.visitorName || "ANONYMOUS"} · {selected.language}
                 </div>
-                {selected.messages.map((m) => (
-                  <div
-                    key={m.id}
-                    style={{
-                      padding: 10,
-                      borderRadius: 8,
-                      background: m.role === "USER" ? "var(--cms-surface-subtle)" : "transparent",
-                      border: "1px solid var(--cms-border)",
-                    }}
-                  >
-                    <div className="ai-mono-meta" style={{ fontSize: 10, marginBottom: 4 }}>
-                      {m.role} · {formatRelativeTime(m.createdAt)}
-                      {m.latencyMs ? ` · ${m.latencyMs}ms` : ""}
+                <div
+                  className="cms-stack"
+                  style={{
+                    gap: 12,
+                    padding: 16,
+                    overflowY: "auto",
+                    flex: 1,
+                    minHeight: 0,
+                  }}
+                >
+                  {selected.messages.map((m) => (
+                    <div
+                      key={m.id}
+                      style={{
+                        padding: 10,
+                        borderRadius: 8,
+                        background: m.role === "USER" ? "var(--cms-surface-subtle)" : "transparent",
+                        border: "1px solid var(--cms-border)",
+                      }}
+                    >
+                      <div className="ai-mono-meta" style={{ fontSize: 10, marginBottom: 4 }}>
+                        {m.role} · {formatRelativeTime(m.createdAt)}
+                        {m.latencyMs ? ` · ${m.latencyMs}ms` : ""}
+                      </div>
+                      <div style={{ fontSize: 13, whiteSpace: "pre-wrap" }}>{m.content}</div>
                     </div>
-                    <div style={{ fontSize: 13, whiteSpace: "pre-wrap" }}>{m.content}</div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>

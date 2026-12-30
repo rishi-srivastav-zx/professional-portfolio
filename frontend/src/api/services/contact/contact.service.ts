@@ -15,6 +15,19 @@ export interface ContactLeadsResponse {
   unreadCount: number;
 }
 
+export interface PaymentLeadPayload {
+  name: string;
+  phone: string;
+  amount: number;
+  upiId?: string;
+}
+
+export const PAYMENT_LEAD_PREFIX = "[PAYMENT LEAD]";
+
+export function isPaymentLead(lead: Pick<ContactLead, "message">): boolean {
+  return lead.message.trimStart().startsWith(PAYMENT_LEAD_PREFIX);
+}
+
 export const contactService = {
   async list(): Promise<ContactLeadsResponse> {
     const { data } = await axiosClient.get<{
@@ -23,6 +36,10 @@ export const contactService = {
       unreadCount: number;
     }>(API_ENDPOINTS.CONTACT.BASE);
     return { items: data.items, unreadCount: data.unreadCount };
+  },
+
+  async submitPaymentLead(payload: PaymentLeadPayload): Promise<void> {
+    await axiosClient.post(API_ENDPOINTS.CONTACT.PAYMENT_LEAD, payload);
   },
 
   async toggleRead(id: string): Promise<ContactLead> {
